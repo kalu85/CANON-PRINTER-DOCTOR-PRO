@@ -257,7 +257,7 @@ class MainActivity : Activity() {
     private fun showCanonReferenceLibrary() {
         val content = baseLayout()
         addText(content, "Canon verified problem library", 22f, true)
-        addText(content, "Offline entries are separated by the exact Canon manual family checked: G2010 series (G2010/G2012) and G3010 series (G3010). Other models are not matched unless their own official documentation has been checked.", 15f)
+        addText(content, "Offline entries are separated by the exact Canon manual family checked: G2010 series (G2010/G2012) and G3010 series reference (G3010/G3012, based on Canon's combined G3010/G3012 technical documentation). Other models are not matched unless their own official documentation has been checked.", 15f)
         addText(content, "A code match is a reference, not a live diagnosis. Always compare the complete message.", 14f, true)
         if (selectedModel == "Canon PIXMA G2010" || selectedModel == "Canon PIXMA G2012") {
             addText(content, "The following reference links apply to the G2010 series manual used by this app.", 13f)
@@ -265,7 +265,7 @@ class MainActivity : Activity() {
             addButton(content, "Open Canon G2010 series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
             addButton(content, "Open Canon USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
             addButton(content, "Open Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
-        } else if (selectedModel == "Canon PIXMA G3010") {
+        } else if (selectedModel == "Canon PIXMA G3010" || selectedModel == "Canon PIXMA G3012") {
             addText(content, "These offline error references are transcribed from Canon's official G3010 series error table.", 13f)
             addButton(content, "Open Canon G3010 series error guide") { openCanonPage(CanonReference.G3010_ERRORS_URL) }
         } else {
@@ -282,7 +282,7 @@ class MainActivity : Activity() {
         addText(content, "Model: ${selectedModel ?: "Not selected"}", 14f)
         addText(content, "Entered warning: $raw", 16f, true)
         val g2010Family = selectedModel == "Canon PIXMA G2010" || selectedModel == "Canon PIXMA G2012"
-        val g3010Family = selectedModel == "Canon PIXMA G3010"
+        val g3010Family = selectedModel == "Canon PIXMA G3010" || selectedModel == "Canon PIXMA G3012"
         val supportedFamily = g2010Family || g3010Family
         val normalized = raw.uppercase(Locale.ROOT).replace(Regex("[^A-Z0-9]"), " ")
             .split(Regex("\\s+")).filter { it.isNotBlank() }.toSet()
@@ -297,8 +297,8 @@ class MainActivity : Activity() {
             addText(content, "Canon manual match: ${match.title}", 18f, true)
             addText(content, "What Canon documents: ${match.cause}", 15f)
             addText(content, "Canon's stated action: ${match.action}", 15f)
-            val sourceFamily = if (g3010Family) "G3010" else "G2010"
-            addText(content, "Source: Canon PIXMA $sourceFamily series online manual. Confirm the exact regional model and full message before acting.", 13f)
+            val sourceFamily = if (g3010Family) "G3010 series (G3010/G3012)" else "G2010 series"
+            addText(content, "Source: Canon PIXMA $sourceFamily online manual. Confirm the exact regional model and full message before acting.", 13f)
         } else {
             addText(content, "No verified match found in this app's current offline reference.", 17f, true)
             addText(content, "Do not assume the meaning. Error codes can differ by model and region. Open the official Canon manual for this exact model and compare the complete message.", 15f)
