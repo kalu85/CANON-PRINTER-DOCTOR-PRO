@@ -121,7 +121,7 @@ class MainActivity : Activity() {
         addText(content, "Canon printer problem solver", 22f, true)
         addText(content, "Selected model: $selectedModel", 14f)
         addButton(content, "Printer will not print") { showPrintStartAdvice() }
-        addButton(content, "Paper will not feed") { showAdvice("Paper feed problem", "1. Use paper of the size and type recommended in your model's manual.\n\n2. Check that the paper is not curled, damp or damaged.\n\n3. Do not overfill the paper support and adjust the paper guides gently.\n\n4. If paper is stuck, follow the exact model's manual. Do not pull hard or force internal parts.") }
+        addButton(content, "Paper will not feed / paper jam") { showPaperFeedAdvice() }
         addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
         addButton(content, "USB or Wi-Fi connection") { showConnectionAdvice() }
@@ -135,6 +135,44 @@ class MainActivity : Activity() {
     }
 
 
+
+    private fun paperFeedSteps(model: String?): List<String> = listOf(
+        "Check that paper is loaded in the rear tray and that the printer is not showing an out-of-paper warning.",
+        "Fan and align the paper edges. Use flat, dry paper; do not use curled, damaged or unsupported paper.",
+        "Load paper in portrait orientation with the print side facing up. Do not exceed the paper-load mark.",
+        "Move the paper guides gently until they touch the stack. Do not press them tightly against the paper.",
+        "Check that the paper size and media type selected on the computer match the paper actually loaded.",
+        "If paper is jammed or torn, stop. Do not pull hard, reach into moving parts, tilt the printer, or dismantle it. Follow the exact model's official Canon jam instructions.",
+        "If paper still will not feed, record the exact LCD code or message and use Canon support. This app cannot inspect the feed rollers or confirm a hardware fault."
+    )
+
+    private fun showPaperFeedAdvice() {
+        val content = baseLayout()
+        addText(content, "Paper feed and paper jam solver", 22f, true)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 14f)
+        addText(content, "Safe first checks", 17f, true)
+        addText(content, paperFeedSteps(selectedModel).mapIndexed { i, step -> "${i + 1}. $step" }.joinToString("\n\n"), 15f)
+        addText(content, "Canon-specific reference", 17f, true)
+        when (selectedModel) {
+            "Canon PIXMA G2010", "Canon PIXMA G2012" -> {
+                addButton(content, "Canon G2010 series paper-feed guide") { openCanonPage(CanonReference.G2010_PAPER_FEED_URL) }
+                addButton(content, "Canon G2010 series paper-jam/error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
+            }
+            "Canon PIXMA G3010", "Canon PIXMA G3012" -> {
+                addButton(content, "Canon G3010 series paper-feed guide") { openCanonPage(CanonReference.G3010_PAPER_FEED_URL) }
+                addButton(content, "Canon G3010 series paper-jam/error guide") { openCanonPage(CanonReference.G3010_ERRORS_URL) }
+            }
+            else -> {
+                addText(content, "A series-specific paper-feed guide has not yet been verified in this app for this model. Open Canon support and select the exact model.", 14f)
+                addButton(content, "Open Canon support") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
+            }
+        }
+        addText(content, "This is guidance, not a live diagnosis. The app cannot see inside the printer or test its paper-feed mechanism.", 13f, true)
+        addButton(content, "Start guided paper-feed checks") { startGuidedChecks("Paper feed problem", paperFeedSteps(selectedModel)) }
+        addButton(content, "Back to problems") { showProblemChoices() }
+        addButton(content, "Home") { showHome() }
+        showPage(content)
+    }
 
     private fun showConnectionAdvice() {
         val content = baseLayout()
@@ -208,13 +246,7 @@ class MainActivity : Activity() {
                         "On the phone or computer, confirm the correct printer is selected and the print job is not paused.",
                         "If the problem remains, use the official manual for $selectedModel. This app has not confirmed a live printer fault."
                     ))
-                    1 -> startGuidedChecks("Paper feed problem", listOf(
-                        "Check that the paper size and type match the official manual for $selectedModel.",
-                        "Check that paper is dry, flat and not curled. Do not overload the paper support.",
-                        "Adjust the paper guides gently so they touch the paper without bending it.",
-                        "If paper is stuck, stop and follow the exact model's official jam-clearing instructions. Do not pull hard or force internal parts.",
-                        "If the warning remains, record the exact message or light pattern and consult Canon support."
-                    ))
+                    1 -> startGuidedChecks("Paper feed problem", paperFeedSteps(selectedModel))
                     2 -> startGuidedChecks("Poor print quality", listOf(
                         "Check that paper type and print quality settings match the paper being used.",
                         "Check ink levels using the normal method in the official manual. Do not dismantle ink tanks or cartridges.",
