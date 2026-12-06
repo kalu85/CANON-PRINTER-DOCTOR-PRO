@@ -152,7 +152,7 @@ public sealed class MainForm : Form
         var results = canonPrinters.Select(name =>
         {
             var queue = PrinterQueueChecker.Read(name);
-            return $"{name}\\nWindows printer status: {queue.PrinterStatus}\\nOffline setting: {queue.OfflineState}\\nPending jobs: {queue.PendingJobs}\\nCheck result: {queue.CheckResult}";
+            return $"{name}\nWindows printer status: {queue.PrinterStatus}\nOffline setting: {queue.OfflineState}\nPending jobs: {queue.PendingJobs}\nCheck result: {queue.CheckResult}";
         });
 
         MessageBox.Show(
