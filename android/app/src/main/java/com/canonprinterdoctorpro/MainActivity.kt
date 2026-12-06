@@ -11,6 +11,8 @@ import android.graphics.Typeface
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -155,6 +157,21 @@ class MainActivity : Activity() {
         val nextSteps = field("Recommended next checks for technician", true)
         val parts = field("Parts suspected / parts confirmed faulty (write 'none' if unknown)", true)
 
+        addText(content, "Overall diagnosis status", 18f, true)
+        val diagnosisStatus = RadioGroup(this).apply {
+            orientation = RadioGroup.VERTICAL
+            listOf("Not tested", "Suspected — evidence is incomplete", "Confirmed — documented test supports the fault").forEachIndexed { index, label ->
+                addView(RadioButton(this@MainActivity).apply {
+                    id = index + 1
+                    text = label
+                    textSize = 14f
+                    setTextColor(0xFF172B4D.toInt())
+                })
+            }
+            check(1)
+        }
+        content.addView(diagnosisStatus)
+
         addText(content, "Technician checklist — tick only completed checks", 18f, true)
         val checklistItems = listOf(
             "Confirmed exact model and regional variant",
@@ -193,6 +210,7 @@ CANON PRINTER DOCTOR PRO — TECHNICIAN REPORT
 
 Report date/time: $timestamp
 Technician: ${technician.text.toString().ifBlank { "Not entered" }}
+Overall diagnosis status: ${(0 until diagnosisStatus.childCount).map { diagnosisStatus.getChildAt(it) as RadioButton }.firstOrNull { it.id == diagnosisStatus.checkedRadioButtonId }?.text ?: "Not selected"}
 Selected model: ${selectedModel ?: "Not selected"}
 Phone USB host support: ${if (packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)) "Reported available" else "Not reported"}
 USB observation:
