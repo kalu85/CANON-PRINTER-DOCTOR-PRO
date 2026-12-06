@@ -100,9 +100,19 @@ class MainActivity : Activity() {
     }
 
     private fun showProblemChoices() {
+        if (selectedModel == null) {
+            val content = baseLayout()
+            addText(content, "Choose your Canon model first", 22f, true)
+            addText(content, "Select the exact model printed on the front or label of your printer. This helps avoid following instructions for a different model.", 16f)
+            addButton(content, "Choose Canon model") { chooseModel() }
+            addButton(content, "Back") { showHome() }
+            showPage(content)
+            return
+        }
+
         val content = baseLayout()
         addText(content, "Canon printer problem solver", 22f, true)
-        addText(content, "Model: ${selectedModel ?: "Not selected — choose the exact model first"}", 14f)
+        addText(content, "Selected model: $selectedModel", 14f)
         addButton(content, "Printer will not print") { showAdvice("Printer will not print", "1. Confirm the printer is powered on and ready.\n\n2. Check the printer display or warning lights and write down any message.\n\n3. Check that paper is loaded correctly.\n\n4. On the phone or computer, confirm you selected the correct printer and that the print job was not paused.\n\n5. If the problem remains, consult the manual for your exact model.") }
         addButton(content, "Paper will not feed") { showAdvice("Paper feed problem", "1. Use paper of the size and type recommended in your model's manual.\n\n2. Check that the paper is not curled, damp or damaged.\n\n3. Do not overfill the paper support and adjust the paper guides gently.\n\n4. If paper is stuck, follow the exact model's manual. Do not pull hard or force internal parts.") }
         addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
