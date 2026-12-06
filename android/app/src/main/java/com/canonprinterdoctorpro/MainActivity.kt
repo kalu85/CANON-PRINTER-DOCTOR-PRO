@@ -119,7 +119,71 @@ class MainActivity : Activity() {
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
         addButton(content, "USB or Wi-Fi connection") { showAdvice("Connection problem", "1. Confirm which connection type your exact printer model supports.\n\n2. For USB, check the cable and adapter are suitable and firmly connected. Android USB-host support depends on the phone.\n\n3. For Wi-Fi, use the printer's official setup instructions and make sure the phone and printer are on the required network.\n\n4. This app does not yet scan for printers or verify a live connection.") }
         addButton(content, "An error code or warning appears") { askForErrorCode() }
+        addButton(content, "Guided step-by-step checks") { chooseGuidedProblem() }
         addButton(content, "Back") { showHome() }
+        showPage(content)
+    }
+
+
+
+    private fun chooseGuidedProblem() {
+        val choices = arrayOf("Printer will not print", "Paper feed problem", "Poor print quality", "Scanner problem", "USB or Wi-Fi connection", "Error code or warning")
+        AlertDialog.Builder(this).setTitle("What do you want to check?")
+            .setItems(choices) { _, which ->
+                when (which) {
+                    0 -> startGuidedChecks("Printer will not print", listOf(
+                        "Check that the printer is switched on and its power indicator is normal. Stop if there is unusual heat, a burning smell or visible damage.",
+                        "Read the display or observe the warning lights. Record the complete message or light pattern; do not guess its meaning.",
+                        "Check that paper is loaded correctly and the guides are gently positioned. Do not force paper or internal parts.",
+                        "On the phone or computer, confirm the correct printer is selected and the print job is not paused.",
+                        "If the problem remains, use the official manual for $selectedModel. This app has not confirmed a live printer fault."
+                    ))
+                    1 -> startGuidedChecks("Paper feed problem", listOf(
+                        "Check that the paper size and type match the official manual for $selectedModel.",
+                        "Check that paper is dry, flat and not curled. Do not overload the paper support.",
+                        "Adjust the paper guides gently so they touch the paper without bending it.",
+                        "If paper is stuck, stop and follow the exact model's official jam-clearing instructions. Do not pull hard or force internal parts.",
+                        "If the warning remains, record the exact message or light pattern and consult Canon support."
+                    ))
+                    2 -> startGuidedChecks("Poor print quality", listOf(
+                        "Check that paper type and print quality settings match the paper being used.",
+                        "Check ink levels using the normal method in the official manual. Do not dismantle ink tanks or cartridges.",
+                        "If $selectedModel supports a standard nozzle check, follow the exact model's official instructions.",
+                        "Only run a cleaning function if the official manual recommends it. Repeated cleaning can consume ink.",
+                        "If output is still poor, keep a sample print and consult the official Canon troubleshooting guide."
+                    ))
+                    3 -> startGuidedChecks("Scanner problem", listOf(
+                        "Confirm that $selectedModel includes a scanner. Some Canon printer models are print-only.",
+                        "If it has a scanner, check that the document is placed as shown in the official manual and the lid is closed.",
+                        "Check that you are using scanning software or an Android scanning method officially supported for your device and model.",
+                        "This app does not communicate with or test the scanner yet. If scanning still fails, note the exact app message and consult Canon support."
+                    ))
+                    4 -> startGuidedChecks("USB or Wi-Fi connection", listOf(
+                        "Check the official specifications for $selectedModel to confirm which connection types it supports. Do not assume every model has Wi-Fi.",
+                        "For USB, check that the printer is powered on and the cable and phone adapter are suitable and firmly connected. Android USB-host support varies by phone.",
+                        "For Wi-Fi, follow the exact model's official wireless setup instructions. Confirm the phone and printer use the required network.",
+                        "Use the app's USB check to see whether Android lists a connected device. This does not prove it is the printer or that printing works.",
+                        "This app does not yet communicate with the printer or verify a live connection. Record any error shown by Android or the printer."
+                    ))
+                    else -> askForErrorCode()
+                }
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun startGuidedChecks(title: String, steps: List<String>, index: Int = 0) {
+        val content = baseLayout()
+        addText(content, "Guided checks", 22f, true)
+        addText(content, "$title · $selectedModel", 15f, true)
+        addText(content, "Step ${index + 1} of ${steps.size}", 14f)
+        addText(content, steps[index], 18f)
+        addText(content, "If a step is unclear, unsafe, or requires force or opening the printer, skip it and use the official Canon manual or qualified help.", 13f, true)
+        if (index > 0) addButton(content, "Previous step") { startGuidedChecks(title, steps, index - 1) }
+        if (index < steps.lastIndex) {
+            addButton(content, "Next step") { startGuidedChecks(title, steps, index + 1) }
+        } else {
+            addText(content, "You have reached the end of these first checks. They do not confirm a diagnosis.", 15f, true)
+        }
+        addButton(content, "Finish") { showProblemChoices() }
         showPage(content)
     }
 
