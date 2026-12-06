@@ -137,8 +137,8 @@ class MainActivity : Activity() {
             .setPositiveButton("Check safely") { _, _ ->
                 val entered = input.text.toString().trim().ifBlank { "No code entered; warning details still need to be checked." }
                 showAdvice(
-                    "Error or warning recorded",
-                    "You entered: $entered\\n\\nConfirm the exact printer model and regional version. Error meanings can differ between models. This app does not yet have a verified error-code reference for every supported model, so it will not guess what the warning means. Check the exact model's official Canon manual. Do not use unofficial reset tools or hidden service procedures."
+                    "Warning details",
+                    "You entered: $entered\n\nConfirm the exact printer model and regional version. Error meanings can differ between models. This app does not yet have a verified error-code reference for every supported model, so it will not guess what the warning means. Check the exact model's official Canon manual. Do not use unofficial reset tools or hidden service procedures."
                 )
             }
             .setNegativeButton("Cancel", null)
