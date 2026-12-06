@@ -122,7 +122,7 @@ class MainActivity : Activity() {
         addText(content, "Selected model: $selectedModel", 14f)
         addButton(content, "Printer will not print") { showPrintStartAdvice() }
         addButton(content, "Paper will not feed / paper jam") { showPaperFeedAdvice() }
-        addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
+        addButton(content, "Print quality is poor") { showPrintQualityAdvice() }
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
         addButton(content, "USB or Wi-Fi connection") { showConnectionAdvice() }
         addButton(content, "USB communication / writing error") {
@@ -169,6 +169,45 @@ class MainActivity : Activity() {
         }
         addText(content, "This is guidance, not a live diagnosis. The app cannot see inside the printer or test its paper-feed mechanism.", 13f, true)
         addButton(content, "Start guided paper-feed checks") { startGuidedChecks("Paper feed problem", paperFeedSteps(selectedModel)) }
+        addButton(content, "Back to problems") { showProblemChoices() }
+        addButton(content, "Home") { showHome() }
+        showPage(content)
+    }
+
+    private fun printQualitySteps(model: String?): List<String> = listOf(
+        "Describe the result: faded print, missing lines, white streaks, incorrect colours, smudges, or misaligned lines. Keep one sample page for comparison.",
+        "Check that the paper size and media type selected in the computer or printer match the paper actually loaded.",
+        "Check the ink tank levels using the normal method in the exact model's official manual. Do not open or dismantle the ink system.",
+        "For supported models, use the official Canon manual to print and examine a nozzle-check pattern. This app cannot print or inspect that pattern.",
+        "If the nozzle-check pattern shows missing lines or white streaks, follow Canon's exact model-specific maintenance instructions. Print-head cleaning consumes ink; do not repeat it unnecessarily.",
+        "Do not rinse or wipe the print head. Do not start deep cleaning or ink flush unless the official Canon manual specifically directs you; ink flush uses a large amount of ink.",
+        "If the pattern is normal but lines are misaligned, consult the official manual's print-head alignment instructions.",
+        "If the issue remains, save the sample print and exact error message, then contact Canon support. This app cannot inspect print heads or confirm a hardware fault."
+    )
+
+    private fun showPrintQualityAdvice() {
+        val content = baseLayout()
+        addText(content, "Print quality solver", 22f, true)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 14f)
+        addText(content, "Safe checks", 17f, true)
+        addText(content, printQualitySteps(selectedModel).mapIndexed { i, step -> "${i + 1}. $step" }.joinToString("\\n\\n"), 15f)
+        addText(content, "Official Canon references", 17f, true)
+        when (selectedModel) {
+            "Canon PIXMA G2010", "Canon PIXMA G2012" -> {
+                addButton(content, "Canon G2010 series print-quality guide") { openCanonPage(CanonReference.G2010_QUALITY_URL) }
+                addButton(content, "Canon G2010 series maintenance guide") { openCanonPage(CanonReference.G2010_MAINTENANCE_URL) }
+            }
+            "Canon PIXMA G3010", "Canon PIXMA G3012" -> {
+                addButton(content, "Canon G3010 series print-quality guide") { openCanonPage(CanonReference.G3010_QUALITY_URL) }
+                addButton(content, "Canon G3010 series maintenance guide") { openCanonPage(CanonReference.G3010_MAINTENANCE_URL) }
+            }
+            else -> {
+                addText(content, "A series-specific print-quality guide has not yet been verified in this app for this model. Select the exact model on Canon support.", 14f)
+                addButton(content, "Open Canon support") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
+            }
+        }
+        addText(content, "Important: this app does not run cleaning, deep cleaning, ink flush, alignment, or any printer command. It only provides guidance and official links.", 13f, true)
+        addButton(content, "Start guided print-quality checks") { startGuidedChecks("Poor print quality", printQualitySteps(selectedModel)) }
         addButton(content, "Back to problems") { showProblemChoices() }
         addButton(content, "Home") { showHome() }
         showPage(content)
@@ -247,13 +286,7 @@ class MainActivity : Activity() {
                         "If the problem remains, use the official manual for $selectedModel. This app has not confirmed a live printer fault."
                     ))
                     1 -> startGuidedChecks("Paper feed problem", paperFeedSteps(selectedModel))
-                    2 -> startGuidedChecks("Poor print quality", listOf(
-                        "Check that paper type and print quality settings match the paper being used.",
-                        "Check ink levels using the normal method in the official manual. Do not dismantle ink tanks or cartridges.",
-                        "If $selectedModel supports a standard nozzle check, follow the exact model's official instructions.",
-                        "Only run a cleaning function if the official manual recommends it. Repeated cleaning can consume ink.",
-                        "If output is still poor, keep a sample print and consult the official Canon troubleshooting guide."
-                    ))
+                    2 -> startGuidedChecks("Poor print quality", printQualitySteps(selectedModel))
                     3 -> startGuidedChecks("Scanner problem", listOf(
                         "Confirm that $selectedModel includes a scanner. Some Canon printer models are print-only.",
                         "If it has a scanner, check that the document is placed as shown in the official manual and the lid is closed.",
