@@ -1,6 +1,7 @@
 package com.canonprinterdoctorpro
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Typeface
 import android.view.ViewGroup
@@ -15,6 +16,7 @@ class MainActivity : Activity() {
         "Canon PIXMA G2012", "Canon PIXMA G3000", "Canon PIXMA G3010",
         "Canon PIXMA G3012"
     )
+    private var selectedModel: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,30 +57,59 @@ class MainActivity : Activity() {
         val content = baseLayout()
         addText(content, "CANON PRINTER DOCTOR PRO", 23f, true)
         addText(content, "Android edition · Simple printer help", 15f)
-        addText(content, "Choose what you need help with.", 16f)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 16f, true)
+        addButton(content, "Choose my Canon model") { chooseModel() }
+        addButton(content, "Guided troubleshooting") { showProblemChoices() }
         addButton(content, "Supported Canon models") { showModels() }
-        addButton(content, "Printer problem guide") { showHelp() }
         addButton(content, "USB connection information") { showUsbInfo() }
-        addText(content, "This first release is an information and troubleshooting starter. It does not yet detect printer hardware or run repairs.", 13f)
+        addText(content, "Offline help is available. This starter does not yet detect printer hardware or run repairs.", 13f)
         showPage(content)
+    }
+
+    private fun chooseModel() {
+        val currentIndex = models.indexOf(selectedModel).takeIf { it >= 0 } ?: 0
+        AlertDialog.Builder(this)
+            .setTitle("Select your exact Canon model")
+            .setSingleChoiceItems(models.toTypedArray(), currentIndex) { dialog, which ->
+                selectedModel = models[which]
+                dialog.dismiss()
+                showHome()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showModels() {
         val content = baseLayout()
         addText(content, "Supported Canon models", 22f, true)
-        addText(content, "Initial model list", 15f)
-        models.forEach { addText(content, "• $it", 16f) }
-        addText(content, "Model support does not guarantee that every connection or diagnostic feature is available on Android.", 13f)
+        models.forEach { model -> addText(content, "• $model", 16f) }
+        addText(content, "This is the initial supported-model list. A listed model does not mean every Android connection or diagnostic feature is supported.", 13f)
         addButton(content, "Back") { showHome() }
         showPage(content)
     }
 
-    private fun showHelp() {
+    private fun showProblemChoices() {
         val content = baseLayout()
-        addText(content, "Basic printer checks", 22f, true)
-        addText(content, "1. Check that the printer is powered on and shows no warning light.\n\n2. Check that paper is loaded correctly.\n\n3. Check ink levels using the printer's normal instructions.\n\n4. If connected by USB, check that the cable is firmly connected at both ends.\n\n5. If a warning or error code appears, note the exact code and your printer model before looking it up in the correct Canon manual.", 16f)
-        addText(content, "Do not try hidden service-mode button combinations or unofficial reset tools.", 14f, true)
+        addText(content, "What problem are you having?", 22f, true)
+        addText(content, "Model: ${selectedModel ?: "Not selected — choose the exact model first"}", 14f)
+        addButton(content, "Printer will not print") { showAdvice("Printer will not print", "1. Confirm the printer is powered on and ready.\n\n2. Check the printer display or warning lights and write down any message.\n\n3. Check that paper is loaded correctly.\n\n4. On the phone or computer, confirm you selected the correct printer and that the print job was not paused.\n\n5. If the problem remains, consult the manual for your exact model.") }
+        addButton(content, "Paper will not feed") { showAdvice("Paper feed problem", "1. Use paper of the size and type recommended in your model's manual.\n\n2. Check that the paper is not curled, damp or damaged.\n\n3. Do not overfill the paper support and adjust the paper guides gently.\n\n4. If paper is stuck, follow the exact model's manual. Do not pull hard or force internal parts.") }
+        addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
+        addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
+        addButton(content, "USB or Wi-Fi connection") { showAdvice("Connection problem", "1. Confirm which connection type your exact printer model supports.\n\n2. For USB, check the cable and adapter are suitable and firmly connected. Android USB-host support depends on the phone.\n\n3. For Wi-Fi, use the printer's official setup instructions and make sure the phone and printer are on the required network.\n\n4. This app does not yet scan for printers or verify a live connection.") }
+        addButton(content, "An error code or warning appears") { showAdvice("Error code or warning", "Write down the complete code or message and confirm the exact model name. Error meanings can differ between models. This starter does not contain a verified code database yet, so it will not guess what a code means. Check the official Canon manual for your exact model or contact Canon support. Avoid unofficial reset tools and hidden service procedures.") }
         addButton(content, "Back") { showHome() }
+        showPage(content)
+    }
+
+    private fun showAdvice(title: String, advice: String) {
+        val content = baseLayout()
+        addText(content, title, 22f, true)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 14f)
+        addText(content, advice, 16f)
+        addText(content, "These are general first checks, not a confirmed diagnosis. Stop if a step requires force or opening the printer.", 13f, true)
+        addButton(content, "Back to problems") { showProblemChoices() }
+        addButton(content, "Home") { showHome() }
         showPage(content)
     }
 
@@ -86,7 +117,7 @@ class MainActivity : Activity() {
         val content = baseLayout()
         addText(content, "USB connection information", 22f, true)
         addText(content, "Some Android phones support USB host (OTG), but phone support, cable type, printer model and Android printing support all matter. A USB cable connection alone does not mean this app can read printer status.", 16f)
-        addText(content, "USB detection is not enabled in this starter version. We will add it only after testing compatible phones and Canon models.", 14f, true)
+        addText(content, "USB detection is not enabled yet. It will be added only after compatibility testing with supported phones and Canon models.", 14f, true)
         addButton(content, "Back") { showHome() }
         showPage(content)
     }
