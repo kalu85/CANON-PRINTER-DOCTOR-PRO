@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -69,11 +70,14 @@ public sealed class MainForm : Form
         models.Click += (_, _) => ShowModelProfiles();
         var queue = MakeButton("Check print queue and Windows status");
         queue.Click += (_, _) => CheckPrintQueues();
+        var canonGuide = MakeButton("Open Canon G2010 communication guide");
+        canonGuide.Click += (_, _) => OpenCanonCommunicationGuide();
 
         content.Controls.Add(detect);
         content.Controls.Add(troubleshoot);
         content.Controls.Add(models);
         content.Controls.Add(queue);
+        content.Controls.Add(canonGuide);
         _status.Margin = new Padding(0, 18, 0, 0);
         content.Controls.Add(_status);
 
@@ -103,6 +107,7 @@ public sealed class MainForm : Form
             "Print is faded, streaky or has missing lines",
             "Scanner does not work",
             "USB connection problem",
+            "Writing / output / communication error",
             "Wi-Fi connection problem",
             "Error code or warning light"
         };
@@ -134,12 +139,28 @@ public sealed class MainForm : Form
             "Print is faded, streaky or has missing lines" => "1. Confirm paper type and print settings.\n\n2. Check ink levels using normal model instructions.\n\n3. If supported, print a nozzle check using the official manual.\n\n4. Follow Canon guidance before cleaning; repeated cleaning can consume ink.",
             "Scanner does not work" => "1. Confirm the exact model includes a scanner.\n\n2. Check the lid and original placement.\n\n3. Check the correct Canon scanning software is installed.\n\n4. This app does not yet communicate directly with the scanner.",
             "USB connection problem" => "1. Confirm the printer is powered on.\n\n2. Reseat the USB cable and inspect it for visible damage.\n\n3. Try a known-good compatible cable and USB port if available.\n\n4. Check whether Windows lists the exact Canon printer and driver.\n\n5. A Windows list entry does not prove live communication or printer health.",
+            "Writing / output / communication error" => "For the PIXMA G2010 series, Canon recommends checking that the printer is powered on and ready, the USB cable is firmly connected at both ends, and the printer is connected directly to the computer rather than through a USB hub. If available, compare with a known-good compatible cable. Check that the correct Canon MP Drivers are installed and review the printer device status in Windows Device Manager.\n\nThis is a documented first-check path, not a live diagnosis. The linked Canon page is for the G2010 series; other models need their own official manual.",
             "Wi-Fi connection problem" => "1. Confirm your exact regional model supports Wi-Fi.\n\n2. Follow the Canon wireless setup guide for that model.\n\n3. Check the phone/computer and printer are on the required network.\n\n4. Do not assume similar model numbers have identical features.",
             _ => "Record the complete error code or light pattern and exact model/region. Error meanings can differ by model. This version has no verified error-code database yet, so it will not guess. Use the exact model's official Canon manual. Avoid unofficial resets and hidden service procedures."
         };
         _status.Text = "Problem selected: " + problem + ". Review the safe checks and their limitations.";
         MessageBox.Show(advice + "\n\nThese are first checks, not a confirmed diagnosis. Stop if a step requires force, opening the printer, or touching internal electrical parts.", problem, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
+    private void OpenCanonCommunicationGuide()
+    {
+        const string url = "https://ij.manual.canon/ij/webmanual/Manual/All/G2010%20series/EN/NTR/ntr_t_07_02.html";
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            _status.Text = "Opened Canon official G2010 series communication-error guidance.";
+        }
+        catch (Exception ex)
+        {
+            _status.Text = "Could not open the Canon guide. Open this URL in your browser: " + url;
+            MessageBox.Show("Could not open the Canon page automatically.\n\n" + url + "\n\n" + ex.Message, "Canon guide", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
     private void DetectPrinters()
     {
         _status.Text = "Checking printers registered with Windows...";
