@@ -150,6 +150,10 @@ class MainActivity : Activity() {
             addButton(content, "Canon official USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
             addButton(content, "Canon official USB speed and cable guide") { openCanonPage(CanonReference.G2010_USB_SPEED_URL) }
             addButton(content, "Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
+        } else if (selectedModel == "Canon PIXMA G3010" || selectedModel == "Canon PIXMA G3012") {
+            addButton(content, "Canon official USB connection guide") { openCanonPage(CanonReference.G3010_USB_URL) }
+            addButton(content, "Canon official USB speed and cable guide") { openCanonPage(CanonReference.G3010_USB_SPEED_URL) }
+            addButton(content, "Canon communication-error guide") { openCanonPage(CanonReference.G3010_COMMUNICATION_URL) }
         } else {
             addButton(content, "Open Canon support for exact model") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
         }
@@ -159,10 +163,13 @@ class MainActivity : Activity() {
     }
 
     private fun usbCommunicationGuidance(model: String?): String {
-        return if (model == "Canon PIXMA G2010" || model == "Canon PIXMA G2012") {
-            "For the PIXMA G2010 series, Canon's manual recommends checking that the printer is on and ready, the USB cable is securely connected at both ends, and the printer is connected directly to the computer rather than through a USB hub. If available, compare with a known-good compatible cable. On Windows, check that the correct Canon MP Driver is installed and inspect the printer entry in Device Manager.\n\nThese are official-manual first checks, not a live diagnosis. Stop if the cable or printer appears damaged."
-        } else {
-            "The app does not yet have verified USB communication instructions for $model. Check that the printer is powered on and ready, and that the USB cable is securely connected without forcing the connector. Then open Canon India support, select this exact model and region, and follow its USB communication instructions. Do not apply G2010-series error explanations to this model.\n\nThis app has not tested the cable, computer, driver or printer communication."
+        return when (model) {
+            "Canon PIXMA G2010", "Canon PIXMA G2012" ->
+                "For the PIXMA G2010 series, Canon's manual recommends checking that the printer is on and ready, the USB cable is securely connected at both ends, and the printer is connected directly to the computer rather than through a USB hub. If available, compare with a known-good compatible cable. On Windows, check that the correct Canon MP Driver is installed and inspect the printer entry in Device Manager.\n\nThese are official-manual first checks, not a live diagnosis. Stop if the cable or printer appears damaged."
+            "Canon PIXMA G3010", "Canon PIXMA G3012" ->
+                "For the PIXMA G3010 series, Canon's manual recommends checking that the printer is on, the USB cable is firmly connected at both ends, and the computer's Canon printer driver is configured correctly. Canon also advises checking the USB cable, avoiding a USB hub when troubleshooting communication errors, and checking the Windows USB Printing Support device status. These are computer-side checks; this Android app cannot perform them.\n\nThese are official-manual first checks, not a live diagnosis. Stop if the cable or printer appears damaged."
+            else ->
+                "The app does not yet have verified USB communication instructions for $model. Check that the printer is powered on and ready, and that the USB cable is securely connected without forcing the connector. Then open Canon India support, select this exact model and region, and follow its USB communication instructions. Do not apply another model family's error explanations to this model.\n\nThis app has not tested the cable, computer, driver or printer communication."
         }
     }
 
