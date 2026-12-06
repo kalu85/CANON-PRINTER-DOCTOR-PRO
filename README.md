@@ -1,8 +1,8 @@
 # CANON PRINTER DOCTOR PRO
 
-A Windows-first diagnostic assistant for Canon printers. It explains printer problems in simple language and separates confirmed observations from possible causes.
+A Canon-only printer help and technician-assistance project with Android-first development and a Windows desktop companion.
 
-## Initial model targets
+## Initial Canon PIXMA model targets
 - Canon PIXMA G1010
 - Canon PIXMA G2000
 - Canon PIXMA G2010
@@ -11,26 +11,37 @@ A Windows-first diagnostic assistant for Canon printers. It explains printer pro
 - Canon PIXMA G3010
 - Canon PIXMA G3012
 
-Connection features must be verified against each model and regional specification. Wi-Fi diagnostics will only be enabled for models that actually support Wi-Fi.
+Model-specific features must be verified against the exact regional model. Wi-Fi features will only be enabled where Canon specifications confirm support.
 
-## First release plan
-- Simple Windows interface
-- Windows printer discovery
-- Model and driver information
-- Basic communication and print-queue checks
-- Safe, guided troubleshooting
-- Diagnostic report export
-- Expandable Canon model profiles
+## Current Android features
+- Exact model selection and supported-model list
+- Guided first checks for common customer complaints
+- Read-only Android USB-host/device visibility information
+- Technician report with observations, test results, diagnosis status and checklist
+- Customer-friendly explanation field
+- Multi-page PDF report export using Android's document save picker
+- Official Canon support links where model-specific links have been verified
 
-## Important limitations
-A computer connection cannot reveal every internal hardware fault. Findings will be labelled **Detected**, **Possible cause**, or **Not checked**. The app will not claim to repair hardware, run undocumented service commands, or flash firmware.
+## Current Windows features
+- Canon printer discovery from the Windows printer list
+- Read-only configured driver and port information
+- Read-only Windows print-queue status
+- Initial model profiles
 
 ## Build
-Requires the .NET 8 SDK on Windows.
-
+Windows requires the .NET 8 SDK:
 ```powershell
 dotnet build src/CanonPrinterDoctorPro/CanonPrinterDoctorPro.csproj --configuration Release
 dotnet run --project src/CanonPrinterDoctorPro/CanonPrinterDoctorPro.csproj
 ```
 
-Project status: initial application scaffold.
+Android requires JDK 17 and a compatible Gradle 8.x installation:
+```sh
+cd android
+gradle :app:assembleDebug
+```
+
+## Important limitations and safety
+The current app does not yet prove physical printer health, perform a print test, communicate with Canon printer firmware, or diagnose internal hardware faults. Android USB visibility is not proof of Canon identity or printing capability. Findings must remain clearly labelled as observed, suspected, confirmed by a documented test, or not checked.
+
+Do not use undocumented service commands, unofficial reset tools, firmware flashing, or instructions that require unsafe disassembly. Use official Canon documentation for the exact model and region. A feature is not complete until its relevant build and practical device testing have passed.
