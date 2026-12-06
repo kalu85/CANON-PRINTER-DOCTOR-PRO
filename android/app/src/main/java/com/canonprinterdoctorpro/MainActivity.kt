@@ -389,7 +389,7 @@ class MainActivity : Activity() {
     private fun showPrintStartAdvice() {
         val content = baseLayout()
         addText(content, "Printer will not print", 22f, true)
-        addText(content, "Selected model: \${selectedModel ?: "Not selected"}", 14f)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 14f)
         val model = selectedModel
         val isG2010 = model == "Canon PIXMA G2010" || model == "Canon PIXMA G2012"
         val isG3010 = model == "Canon PIXMA G3010" || model == "Canon PIXMA G3012"
