@@ -73,6 +73,7 @@ class MainActivity : Activity() {
         addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 16f, true)
         addButton(content, "Choose my Canon model") { chooseModel() }
         addButton(content, "Solve a printer problem") { showProblemChoices() }
+        addButton(content, "Canon verified problem library") { showCanonReferenceLibrary() }
         addButton(content, "My saved check history") { showCheckHistory() }
         addButton(content, "Supported Canon models") { showModels() }
         addButton(content, "Check USB connection") { showUsbInfo() }
@@ -207,13 +208,54 @@ class MainActivity : Activity() {
             .setView(input)
             .setPositiveButton("Check safely") { _, _ ->
                 val entered = input.text.toString().trim().ifBlank { "No code entered; warning details still need to be checked." }
-                showAdvice(
-                    "Warning details",
-                    "You entered: $entered\n\nConfirm the exact printer model and regional version. Error meanings can differ between models. This app does not yet have a verified error-code reference for every supported model, so it will not guess what the warning means. Check the exact model's official Canon manual. Do not use unofficial reset tools or hidden service procedures."
-                )
+                showCanonReferenceLookup(entered)
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+
+    private fun showCanonReferenceLibrary() {
+        val content = baseLayout()
+        addText(content, "Canon verified problem library", 22f, true)
+        addText(content, "This offline reference currently contains checked entries from Canon's official PIXMA G2010 series online manual. Canon lists G2012 in this manual series. Other models are not matched unless their own official documentation has been checked.", 15f)
+        addText(content, "A code match is a reference, not a live diagnosis. Always compare the complete message.", 14f, true)
+        addButton(content, "Open Canon G2010 series error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
+        addButton(content, "Open Canon G2010 series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+        addButton(content, "Back") { showHome() }
+        showPage(content)
+    }
+
+    private fun showCanonReferenceLookup(raw: String) {
+        val content = baseLayout()
+        addText(content, "Canon reference check", 22f, true)
+        addText(content, "Model: ${selectedModel ?: "Not selected"}", 14f)
+        addText(content, "Entered warning: $raw", 16f, true)
+        val supportedFamily = selectedModel == "Canon PIXMA G2010" || selectedModel == "Canon PIXMA G2012"
+        val normalized = raw.uppercase(Locale.ROOT).replace(Regex("[^A-Z0-9]"), " ")
+            .split(Regex("\\s+")).filter { it.isNotBlank() }.toSet()
+        val match = if (supportedFamily) CanonReference.entries.firstOrNull { entry ->
+            entry.codes.any { it in normalized }
+        } else null
+
+        if (match != null) {
+            addText(content, "Canon manual match: ${match.title}", 18f, true)
+            addText(content, "What Canon documents: ${match.cause}", 15f)
+            addText(content, "Canon's stated action: ${match.action}", 15f)
+            addText(content, "Source: Canon PIXMA G2010 series online manual. Confirm the exact regional model and full message before acting.", 13f)
+        } else {
+            addText(content, "No verified match found in this app's current offline reference.", 17f, true)
+            addText(content, "Do not assume the meaning. Error codes can differ by model and region. Open the official Canon manual for this exact model and compare the complete message.", 15f)
+        }
+        addButton(content, "Open official Canon error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
+        addButton(content, "Open Canon printing troubleshooting") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+        addButton(content, "Back to problems") { showProblemChoices() }
+        addButton(content, "Home") { showHome() }
+        showPage(content)
+    }
+
+    private fun openCanonPage(url: String) {
+        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
     }
 
     private fun showAdvice(title: String, advice: String) {
