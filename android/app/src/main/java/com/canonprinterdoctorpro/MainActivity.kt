@@ -274,9 +274,24 @@ class MainActivity : Activity() {
                 )
             }
             addText(content, "History is stored locally on this phone. It is not a live diagnosis or a cloud backup.", 13f)
+            addButton(content, "Clear all saved history") { confirmClearCheckHistory() }
         }
         addButton(content, "Back to home") { showHome() }
         showPage(content)
+    }
+
+
+    private fun confirmClearCheckHistory() {
+        AlertDialog.Builder(this)
+            .setTitle("Clear saved history?")
+            .setMessage("This permanently clears the troubleshooting history stored by this app on this phone. It does not affect printer settings.")
+            .setPositiveButton("Clear history") { _, _ ->
+                getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+                    .edit().remove("check_history").apply()
+                showCheckHistory()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showOfficialSupport() {
