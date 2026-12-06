@@ -130,6 +130,9 @@ class MainActivity : Activity() {
                 connectionWifiGuidance(selectedModel) + "\n\n" +
                 "This app does not yet communicate with the printer or verify a live connection.")
         }
+        addButton(content, "USB communication / writing error") {
+            showAdvice("USB communication error", "For the PIXMA G2010 series, Canon's manual recommends checking that the printer is on and ready, the USB cable is securely connected at both ends, and the printer is connected directly to the computer rather than through a USB hub. If available, compare with a known-good compatible cable. On Windows, check the Canon MP Driver installation and inspect USB Printing Support in Device Manager.\n\nThese are official-manual first checks for the G2010 series, not a live diagnosis. Other models need their own manual.")
+        }
         addButton(content, "An error code or warning appears") { askForErrorCode() }
         addButton(content, "Guided step-by-step checks") { chooseGuidedProblem() }
         addButton(content, "Back") { showHome() }
@@ -239,6 +242,8 @@ class MainActivity : Activity() {
         addText(content, "A code match is a reference, not a live diagnosis. Always compare the complete message.", 14f, true)
         addButton(content, "Open Canon G2010 series error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
         addButton(content, "Open Canon G2010 series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+        addButton(content, "Open Canon USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
+        addButton(content, "Open Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
         addButton(content, "Back") { showHome() }
         showPage(content)
     }
@@ -266,6 +271,8 @@ class MainActivity : Activity() {
         }
         addButton(content, "Open official Canon error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
         addButton(content, "Open Canon printing troubleshooting") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+        addButton(content, "Open Canon USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
+        addButton(content, "Open Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
         addButton(content, "Back to problems") { showProblemChoices() }
         addButton(content, "Home") { showHome() }
         showPage(content)
