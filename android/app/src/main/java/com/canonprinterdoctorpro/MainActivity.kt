@@ -151,6 +151,7 @@ class MainActivity : Activity() {
 
     private fun connectionCapabilities(model: String?): String = when (model) {
         "Canon PIXMA G1010" -> "Canon India lists a USB 2.0 Hi-Speed interface for the PIXMA G1010. Wi-Fi is not listed in its published specifications; use USB."
+        "Canon PIXMA G2000" -> "Canon's official G2000 series specifications list a Hi-Speed USB port. Wi-Fi is not listed; use USB for this model."
         "Canon PIXMA G2010" -> "Canon India lists a USB 2.0 Hi-Speed interface for the PIXMA G2010. Wi-Fi is not listed in its published specifications; use USB."
         "Canon PIXMA G2012" -> "Canon India lists USB connectivity for the PIXMA G2012. Wi-Fi is not listed in its published specifications; use USB."
         "Canon PIXMA G3000" -> "Canon India lists USB and wireless LAN for the PIXMA G3000. Wi-Fi is supported by this model."
@@ -160,8 +161,8 @@ class MainActivity : Activity() {
     }
 
     private fun connectionWifiGuidance(model: String?): String = when (model) {
-        "Canon PIXMA G1010", "Canon PIXMA G2010", "Canon PIXMA G2012" ->
-            "Wi-Fi is not listed in Canon India's published specifications for this model. Use USB and do not follow wireless setup steps."
+        "Canon PIXMA G1010", "Canon PIXMA G2000", "Canon PIXMA G2010", "Canon PIXMA G2012" ->
+            "Wi-Fi is not listed in the verified specifications for this model. Use USB and do not follow wireless setup steps."
         "Canon PIXMA G3000" ->
             "Canon confirms wireless LAN for the G3000. Follow its official wireless setup guide for your region. This app cannot confirm that the printer joined the network."
         "Canon PIXMA G3010" ->
