@@ -284,24 +284,27 @@ class MainActivity : Activity() {
         val g2010Family = selectedModel == "Canon PIXMA G2010" || selectedModel == "Canon PIXMA G2012"
         val g3010Family = selectedModel == "Canon PIXMA G3010" || selectedModel == "Canon PIXMA G3012"
         val supportedFamily = g2010Family || g3010Family
-        val normalized = raw.uppercase(Locale.ROOT).replace(Regex("[^A-Z0-9]"), " ")
-            .split(Regex("\\s+")).filter { it.isNotBlank() }.toSet()
         val modelEntries = when {
             g2010Family -> CanonReference.entries
             g3010Family -> CanonReference.g3010Entries
             else -> emptyList()
         }
-        val match = modelEntries.firstOrNull { entry -> entry.codes.any { it in normalized } }
+        val enteredCodes = extractCanonCodes(raw)
+        val matches = modelEntries.filter { entry -> entry.codes.any { it in enteredCodes } }
 
-        if (match != null) {
+        if (matches.size == 1) {
+            val match = matches.single()
             addText(content, "Canon manual match: ${match.title}", 18f, true)
             addText(content, "What Canon documents: ${match.cause}", 15f)
             addText(content, "Canon's stated action: ${match.action}", 15f)
             val sourceFamily = if (g3010Family) "G3010 series (G3010/G3012)" else "G2010 series"
             addText(content, "Source: Canon PIXMA $sourceFamily online manual. Confirm the exact regional model and full message before acting.", 13f)
+        } else if (matches.size > 1) {
+            addText(content, "More than one Canon code was found", 17f, true)
+            addText(content, "The entered text contains codes that point to different manual entries. No single cause has been selected. Enter only the exact LCD error code or the clearly labelled support code from Canon's message.", 15f)
         } else {
             addText(content, "No verified match found in this app's current offline reference.", 17f, true)
-            addText(content, "Do not assume the meaning. Error codes can differ by model and region. Open the official Canon manual for this exact model and compare the complete message.", 15f)
+            addText(content, "A match is made only from a complete code entered by itself, an E/P error code, or a number clearly labelled as a support/error code. Ordinary numbers in a sentence are ignored. Do not assume the meaning; compare the complete message in the official Canon manual.", 15f)
         }
         if (g3010Family) {
             addButton(content, "Open official Canon G3010 series error guide") { openCanonPage(CanonReference.G3010_ERRORS_URL) }
@@ -315,6 +318,36 @@ class MainActivity : Activity() {
         addButton(content, "Back to problems") { showProblemChoices() }
         addButton(content, "Home") { showHome() }
         showPage(content)
+    }
+
+    /**
+     * Extract only explicit Canon-style codes. Do not treat arbitrary numbers in
+     * a user's description (dates, model numbers, page counts, etc.) as support codes.
+     */
+    private fun extractCanonCodes(raw: String): Set<String> {
+        val text = raw.uppercase(Locale.ROOT)
+        val codes = linkedSetOf<String>()
+
+        // LCD error codes may be written as E03, P07, or with a space (E 03).
+        Regex("\\b[EP]\\s*\\d{2}\\b").findAll(text).forEach { match ->
+            codes.add(match.value.replace(Regex("\\s+"), ""))
+        }
+
+        // Canon support codes such as B202 are alphanumeric and are explicit codes.
+        Regex("\\bB\\d{3}\\b").findAll(text).forEach { codes.add(it.value) }
+
+        // Numeric support codes are accepted only when labelled, e.g. "Support code: 1300".
+        val labelled = Regex(
+            "\\b(?:SUPPORT\\s*CODE|ERROR\\s*CODE|ERROR\\s*NO\\.?|CODE)\\s*[:#-]?\\s*(\\d{4})\\b"
+        )
+        labelled.findAll(text).forEach { codes.add(it.groupValues[1]) }
+
+        // A single code entered by itself is also unambiguous.
+        val standalone = text.trim().replace(Regex("[\\s:：#-]+"), "")
+        if (standalone.matches(Regex("(?:[EP]\\d{2}|B\\d{3}|\\d{4})"))) {
+            codes.add(standalone)
+        }
+        return codes
     }
 
     private fun openCanonPage(url: String) {
