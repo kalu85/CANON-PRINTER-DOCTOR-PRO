@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.graphics.Typeface
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -145,6 +146,7 @@ class MainActivity : Activity() {
             }
         }
 
+        val technician = field("Technician name (optional)")
         val symptom = field("Customer complaint / symptom")
         val code = field("Exact error code or warning (if any)")
         val observations = field("Observed facts (lights, sounds, display, paper, ink, etc.)", true)
@@ -152,8 +154,24 @@ class MainActivity : Activity() {
         val nextSteps = field("Recommended next checks for technician", true)
         val parts = field("Parts suspected / parts confirmed faulty (write 'none' if unknown)", true)
 
-        addText(content, "Technician checklist", 18f, true)
-        addText(content, "□ Confirm exact model and regional variant\n□ Record complete error code / light pattern\n□ Check power and external cable condition\n□ Check paper path using official model instructions\n□ Review ink / print quality using official procedure\n□ Record each test and its result\n□ Confirm fault before recommending a part", 14f)
+        addText(content, "Technician checklist — tick only completed checks", 18f, true)
+        val checklistItems = listOf(
+            "Confirmed exact model and regional variant",
+            "Recorded complete error code / light pattern",
+            "Checked power and external cable condition",
+            "Checked paper path using official model instructions",
+            "Reviewed ink / print quality using official procedure",
+            "Recorded each test and its result",
+            "Confirmed fault before recommending a part"
+        )
+        val checklistBoxes = checklistItems.map { label ->
+            CheckBox(this).apply {
+                text = label
+                textSize = 14f
+                setTextColor(0xFF172B4D.toInt())
+                content.addView(this)
+            }
+        }
         addText(content, "Safety: Do not open the printer, touch internal electrical parts, or use undocumented service/reset procedures based on this report. Follow Canon service documentation and appropriate technician training.", 13f, true)
 
         addButton(content, "Create and share technician report") {
@@ -166,9 +184,14 @@ class MainActivity : Activity() {
                     "USB device: ${it.deviceName}, VID=${it.vendorId}, PID=${it.productId}"
                 }
             }
+            val completedChecks = checklistBoxes.filter { it.isChecked }.map { "✓ ${it.text}" }
+            val pendingChecks = checklistBoxes.filterNot { it.isChecked }.map { "— ${it.text}" }
+            val timestamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
             val report = """
 CANON PRINTER DOCTOR PRO — TECHNICIAN REPORT
 
+Report date/time: $timestamp
+Technician: ${technician.text.toString().ifBlank { "Not entered" }}
 Selected model: ${selectedModel ?: "Not selected"}
 Phone USB host support: ${if (packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)) "Reported available" else "Not reported"}
 USB observation:
