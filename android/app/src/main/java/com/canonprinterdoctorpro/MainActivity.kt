@@ -150,14 +150,24 @@ class MainActivity : Activity() {
     }
 
     private fun connectionCapabilities(model: String?): String = when (model) {
-        "Canon PIXMA G2012" -> "Canon India lists USB connectivity for the PIXMA G2012. Its published specifications do not list Wi-Fi, so use USB and do not try wireless setup for this model."
+        "Canon PIXMA G1010" -> "Canon India lists a USB 2.0 Hi-Speed interface for the PIXMA G1010. Wi-Fi is not listed in its published specifications; use USB."
+        "Canon PIXMA G2010" -> "Canon India lists a USB 2.0 Hi-Speed interface for the PIXMA G2010. Wi-Fi is not listed in its published specifications; use USB."
+        "Canon PIXMA G2012" -> "Canon India lists USB connectivity for the PIXMA G2012. Wi-Fi is not listed in its published specifications; use USB."
+        "Canon PIXMA G3000" -> "Canon India lists USB and wireless LAN for the PIXMA G3000. Wi-Fi is supported by this model."
+        "Canon PIXMA G3010" -> "Canon India lists USB and wireless LAN for the PIXMA G3010. Wi-Fi is supported by this model."
         "Canon PIXMA G3012" -> "Canon India lists both USB and Wi-Fi connectivity for the PIXMA G3012."
         else -> "The app has not yet added a verified connection profile for the selected model. Check the exact model's Canon India specifications before choosing USB or Wi-Fi; do not assume wireless support."
     }
 
     private fun connectionWifiGuidance(model: String?): String = when (model) {
-        "Canon PIXMA G2012" -> "Wi-Fi setup is not listed in Canon India's G2012 specifications. Do not follow Wi-Fi setup steps for this model."
-        "Canon PIXMA G3012" -> "For Wi-Fi, follow the official Canon G3012 wireless setup instructions. Confirm the phone and printer are using the required network."
+        "Canon PIXMA G1010", "Canon PIXMA G2010", "Canon PIXMA G2012" ->
+            "Wi-Fi is not listed in Canon India's published specifications for this model. Use USB and do not follow wireless setup steps."
+        "Canon PIXMA G3000" ->
+            "Canon confirms wireless LAN for the G3000. Follow its official wireless setup guide for your region. This app cannot confirm that the printer joined the network."
+        "Canon PIXMA G3010" ->
+            "Canon confirms wireless LAN for the G3010. Follow its official wireless setup guide for your region. This app cannot confirm that the printer joined the network."
+        "Canon PIXMA G3012" ->
+            "Canon confirms wireless LAN for the G3012. Follow its official wireless setup guide for your region. This app cannot confirm that the printer joined the network."
         else -> "Do not attempt Wi-Fi setup unless Canon's official specifications for this exact model confirm wireless support."
     }
 
