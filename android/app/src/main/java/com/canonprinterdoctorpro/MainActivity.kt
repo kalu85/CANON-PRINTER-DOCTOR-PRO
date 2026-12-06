@@ -240,10 +240,16 @@ class MainActivity : Activity() {
         addText(content, "Canon verified problem library", 22f, true)
         addText(content, "This offline reference currently contains checked entries from Canon's official PIXMA G2010 series online manual. Canon lists G2012 in this manual series. Other models are not matched unless their own official documentation has been checked.", 15f)
         addText(content, "A code match is a reference, not a live diagnosis. Always compare the complete message.", 14f, true)
-        addButton(content, "Open Canon G2010 series error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
-        addButton(content, "Open Canon G2010 series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
-        addButton(content, "Open Canon USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
-        addButton(content, "Open Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
+        if (selectedModel == "Canon PIXMA G2010" || selectedModel == "Canon PIXMA G2012") {
+            addText(content, "The following reference links apply to the G2010 series manual used by this app.", 13f)
+            addButton(content, "Open Canon G2010 series error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
+            addButton(content, "Open Canon G2010 series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+            addButton(content, "Open Canon USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
+            addButton(content, "Open Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
+        } else {
+            addText(content, "G2010-series offline entries are not applied to this model. Use Canon's support page and select the exact model and region.", 14f, true)
+        }
+        addButton(content, "Open Canon India support for model selection") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
         addButton(content, "Back") { showHome() }
         showPage(content)
     }
@@ -269,10 +275,13 @@ class MainActivity : Activity() {
             addText(content, "No verified match found in this app's current offline reference.", 17f, true)
             addText(content, "Do not assume the meaning. Error codes can differ by model and region. Open the official Canon manual for this exact model and compare the complete message.", 15f)
         }
-        addButton(content, "Open official Canon error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
-        addButton(content, "Open Canon printing troubleshooting") { openCanonPage(CanonReference.G2010_PRINT_URL) }
-        addButton(content, "Open Canon USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
-        addButton(content, "Open Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
+        if (supportedFamily) {
+            addButton(content, "Open official Canon G2010 series error guide") { openCanonPage(CanonReference.G2010_ERRORS_URL) }
+            addButton(content, "Open Canon G2010 series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+            addButton(content, "Open Canon G2010 series USB guide") { openCanonPage(CanonReference.G2010_USB_URL) }
+            addButton(content, "Open Canon G2010 series communication guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
+        }
+        addButton(content, "Open Canon India support for exact model") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
         addButton(content, "Back to problems") { showProblemChoices() }
         addButton(content, "Home") { showHome() }
         showPage(content)
