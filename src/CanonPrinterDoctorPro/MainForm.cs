@@ -118,12 +118,17 @@ public sealed class MainForm : Form
         var details = canonPrinters.Select(name =>
         {
             var profile = CanonModelProfiles.FindByPrinterName(name);
-            return profile is null
-                ? $"{name} — Canon printer found; exact model profile not added yet."
-                : $"{name} — model profile: {profile.ModelName}.";
+            var configuration = PrinterConfiguration.Read(name);
+            var modelLine = profile is null
+                ? "Model profile: not added yet"
+                : $"Model profile: {profile.ModelName}";
+            return $"{name}\n{modelLine}\nConfigured driver: {configuration.DriverName}\nConfigured port: {configuration.ConfiguredPort}\nRead result: {configuration.ReadStatus}";
         });
-        MessageBox.Show(string.Join(Environment.NewLine + Environment.NewLine, details),
-            "Canon printers found", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(
+            string.Join(Environment.NewLine + Environment.NewLine, details) +
+            Environment.NewLine + Environment.NewLine +
+            "Important: these are saved Windows settings. They do not confirm that the printer is online or that its hardware is healthy.",
+            "Canon printer details", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static void ShowModelProfiles()
