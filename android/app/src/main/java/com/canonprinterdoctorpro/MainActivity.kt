@@ -124,7 +124,12 @@ class MainActivity : Activity() {
         addButton(content, "Paper will not feed") { showAdvice("Paper feed problem", "1. Use paper of the size and type recommended in your model's manual.\n\n2. Check that the paper is not curled, damp or damaged.\n\n3. Do not overfill the paper support and adjust the paper guides gently.\n\n4. If paper is stuck, follow the exact model's manual. Do not pull hard or force internal parts.") }
         addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
-        addButton(content, "USB or Wi-Fi connection") { showAdvice("Connection problem", "1. Confirm which connection type your exact printer model supports.\n\n2. For USB, check the cable and adapter are suitable and firmly connected. Android USB-host support depends on the phone.\n\n3. For Wi-Fi, use the printer's official setup instructions and make sure the phone and printer are on the required network.\n\n4. This app does not yet scan for printers or verify a live connection.") }
+        addButton(content, "USB or Wi-Fi connection") {
+            showAdvice("Connection problem", connectionCapabilities(selectedModel) + "\n\n" +
+                "For USB, check that the printer is powered on and the cable and phone adapter are suitable and firmly connected. Android USB-host support depends on the phone.\n\n" +
+                connectionWifiGuidance(selectedModel) + "\n\n" +
+                "This app does not yet communicate with the printer or verify a live connection.")
+        }
         addButton(content, "An error code or warning appears") { askForErrorCode() }
         addButton(content, "Guided step-by-step checks") { chooseGuidedProblem() }
         addButton(content, "Back") { showHome() }
@@ -132,6 +137,18 @@ class MainActivity : Activity() {
     }
 
 
+
+    private fun connectionCapabilities(model: String?): String = when (model) {
+        "Canon PIXMA G2012" -> "Canon India lists USB connectivity for the PIXMA G2012. Its published specifications do not list Wi-Fi, so use USB and do not try wireless setup for this model."
+        "Canon PIXMA G3012" -> "Canon India lists both USB and Wi-Fi connectivity for the PIXMA G3012."
+        else -> "The app has not yet added a verified connection profile for the selected model. Check the exact model's Canon India specifications before choosing USB or Wi-Fi; do not assume wireless support."
+    }
+
+    private fun connectionWifiGuidance(model: String?): String = when (model) {
+        "Canon PIXMA G2012" -> "Wi-Fi setup is not listed in Canon India's G2012 specifications. Do not follow Wi-Fi setup steps for this model."
+        "Canon PIXMA G3012" -> "For Wi-Fi, follow the official Canon G3012 wireless setup instructions. Confirm the phone and printer are using the required network."
+        else -> "Do not attempt Wi-Fi setup unless Canon's official specifications for this exact model confirm wireless support."
+    }
 
     private fun chooseGuidedProblem() {
         val choices = arrayOf("Printer will not print", "Paper feed problem", "Poor print quality", "Scanner problem", "USB or Wi-Fi connection", "Error code or warning")
@@ -166,9 +183,9 @@ class MainActivity : Activity() {
                         "This app does not communicate with or test the scanner yet. If scanning still fails, note the exact app message and consult Canon support."
                     ))
                     4 -> startGuidedChecks("USB or Wi-Fi connection", listOf(
-                        "Check the official specifications for $selectedModel to confirm which connection types it supports. Do not assume every model has Wi-Fi.",
+                        connectionCapabilities(selectedModel),
                         "For USB, check that the printer is powered on and the cable and phone adapter are suitable and firmly connected. Android USB-host support varies by phone.",
-                        "For Wi-Fi, follow the exact model's official wireless setup instructions. Confirm the phone and printer use the required network.",
+                        connectionWifiGuidance(selectedModel),
                         "Use the app's USB check to see whether Android lists a connected device. This does not prove it is the printer or that printing works.",
                         "This app does not yet communicate with the printer or verify a live connection. Record any error shown by Android or the printer."
                     ))
