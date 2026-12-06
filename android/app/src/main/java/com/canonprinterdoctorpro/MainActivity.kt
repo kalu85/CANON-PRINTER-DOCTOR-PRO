@@ -131,7 +131,7 @@ class MainActivity : Activity() {
                 "This app does not yet communicate with the printer or verify a live connection.")
         }
         addButton(content, "USB communication / writing error") {
-            showAdvice("USB communication error", "For the PIXMA G2010 series, Canon's manual recommends checking that the printer is on and ready, the USB cable is securely connected at both ends, and the printer is connected directly to the computer rather than through a USB hub. If available, compare with a known-good compatible cable. On Windows, check the Canon MP Driver installation and inspect USB Printing Support in Device Manager.\n\nThese are official-manual first checks for the G2010 series, not a live diagnosis. Other models need their own manual.")
+            showAdvice("USB communication error", usbCommunicationGuidance(selectedModel))
         }
         addButton(content, "An error code or warning appears") { askForErrorCode() }
         addButton(content, "Guided step-by-step checks") { chooseGuidedProblem() }
@@ -140,6 +140,14 @@ class MainActivity : Activity() {
     }
 
 
+
+    private fun usbCommunicationGuidance(model: String?): String {
+        return if (model == "Canon PIXMA G2010" || model == "Canon PIXMA G2012") {
+            "For the PIXMA G2010 series, Canon's manual recommends checking that the printer is on and ready, the USB cable is securely connected at both ends, and the printer is connected directly to the computer rather than through a USB hub. If available, compare with a known-good compatible cable. On Windows, check that the correct Canon MP Driver is installed and inspect the printer entry in Device Manager.\n\nThese are official-manual first checks, not a live diagnosis. Stop if the cable or printer appears damaged."
+        } else {
+            "The app does not yet have verified USB communication instructions for $model. Check that the printer is powered on and ready, and that the USB cable is securely connected without forcing the connector. Then open Canon India support, select this exact model and region, and follow its USB communication instructions. Do not apply G2010-series error explanations to this model.\n\nThis app has not tested the cable, computer, driver or printer communication."
+        }
+    }
 
     private fun connectionCapabilities(model: String?): String = when (model) {
         "Canon PIXMA G2012" -> "Canon India lists USB connectivity for the PIXMA G2012. Its published specifications do not list Wi-Fi, so use USB and do not try wireless setup for this model."
