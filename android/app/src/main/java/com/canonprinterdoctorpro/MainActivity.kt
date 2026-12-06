@@ -240,7 +240,10 @@ Use official Canon documentation for the exact model and region. Record the test
         addText(content, "Use Canon's own support page for manuals, software and model-specific help. Always confirm the exact model and regional version before following instructions.", 14f)
 
         val supportUrl = when (selectedModel) {
+            "Canon PIXMA G1010" -> "https://in.canon/en/support/PIXMA%20G1010/model"
+            "Canon PIXMA G2000" -> "https://in.canon/en/support/PIXMA%20G2000/model"
             "Canon PIXMA G2010" -> "https://in.canon/en/support/PIXMA%20G2010/model"
+            "Canon PIXMA G3000" -> "https://in.canon/en/support/PIXMA%20G3000/model"
             "Canon PIXMA G3010" -> "https://in.canon/en/support/PIXMA%20G3010/model"
             else -> null
         }
