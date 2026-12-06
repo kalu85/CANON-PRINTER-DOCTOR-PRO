@@ -2,6 +2,9 @@ package com.canonprinterdoctorpro
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
+import android.content.pm.PackageManager
+import android.hardware.usb.UsbManager
 import android.os.Bundle
 import android.graphics.Typeface
 import android.view.ViewGroup
@@ -61,7 +64,7 @@ class MainActivity : Activity() {
         addButton(content, "Choose my Canon model") { chooseModel() }
         addButton(content, "Guided troubleshooting") { showProblemChoices() }
         addButton(content, "Supported Canon models") { showModels() }
-        addButton(content, "USB connection information") { showUsbInfo() }
+        addButton(content, "Check USB connection") { showUsbInfo() }
         addText(content, "Offline help is available. This starter does not yet detect printer hardware or run repairs.", 13f)
         showPage(content)
     }
@@ -115,9 +118,36 @@ class MainActivity : Activity() {
 
     private fun showUsbInfo() {
         val content = baseLayout()
-        addText(content, "USB connection information", 22f, true)
-        addText(content, "Some Android phones support USB host (OTG), but phone support, cable type, printer model and Android printing support all matter. A USB cable connection alone does not mean this app can read printer status.", 16f)
-        addText(content, "USB detection is not enabled yet. It will be added only after compatibility testing with supported phones and Canon models.", 14f, true)
+        addText(content, "USB connection check", 22f, true)
+
+        val supportsHost = packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)
+        addText(
+            content,
+            if (supportsHost) "Phone USB host support: Available"
+            else "Phone USB host support: Not reported by Android",
+            16f,
+            true
+        )
+
+        val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        val devices = usbManager.deviceList.values.toList()
+
+        if (devices.isEmpty()) {
+            addText(content, "USB devices visible to Android: None", 16f, true)
+            addText(content, "No USB device is currently visible. Check that the printer is powered on and that the OTG adapter and USB cable are suitable and connected. Then check again.", 15f)
+        } else {
+            addText(content, "USB devices visible to Android: ${devices.size}", 16f, true)
+            devices.forEachIndexed { index, device ->
+                addText(
+                    content,
+                    "Device ${index + 1}\nName: ${device.deviceName}\nVendor ID: ${device.vendorId}\nProduct ID: ${device.productId}",
+                    14f
+                )
+            }
+        }
+
+        addText(content, "Important: Seeing a USB device does not yet confirm that it is a Canon printer, that printing works, or that the printer is healthy. This check only reads USB device information; it does not change settings or send commands.", 14f, true)
+        addButton(content, "Check again") { showUsbInfo() }
         addButton(content, "Back") { showHome() }
         showPage(content)
     }
