@@ -120,7 +120,7 @@ class MainActivity : Activity() {
         val content = baseLayout()
         addText(content, "Canon printer problem solver", 22f, true)
         addText(content, "Selected model: $selectedModel", 14f)
-        addButton(content, "Printer will not print") { showAdvice("Printer will not print", "1. Confirm the printer is powered on and ready.\n\n2. Check the printer display or warning lights and write down any message.\n\n3. Check that paper is loaded correctly.\n\n4. On the phone or computer, confirm you selected the correct printer and that the print job was not paused.\n\n5. If the problem remains, consult the manual for your exact model.") }
+        addButton(content, "Printer will not print") { showPrintStartAdvice() }
         addButton(content, "Paper will not feed") { showAdvice("Paper feed problem", "1. Use paper of the size and type recommended in your model's manual.\n\n2. Check that the paper is not curled, damp or damaged.\n\n3. Do not overfill the paper support and adjust the paper guides gently.\n\n4. If paper is stuck, follow the exact model's manual. Do not pull hard or force internal parts.") }
         addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
@@ -384,6 +384,33 @@ class MainActivity : Activity() {
 
     private fun openCanonPage(url: String) {
         startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+    }
+
+    private fun showPrintStartAdvice() {
+        val content = baseLayout()
+        addText(content, "Printer will not print", 22f, true)
+        addText(content, "Selected model: \${selectedModel ?: "Not selected"}", 14f)
+        val model = selectedModel
+        val isG2010 = model == "Canon PIXMA G2010" || model == "Canon PIXMA G2012"
+        val isG3010 = model == "Canon PIXMA G3010" || model == "Canon PIXMA G3012"
+        val guidance = when {
+            isG2010 ->
+                "Canon's G2010-series manual recommends these first checks:\n\n1. Make sure the printer is on. If the ON lamp is flashing, wait until it stays lit.\n\n2. Check that the USB cable is firmly connected at both ends. If you use a USB hub, connect directly to the computer for a test.\n\n3. If needed, test with a compatible known-good USB cable.\n\n4. On a computer, confirm the Canon printer driver for this model is selected and check for paused or stuck print jobs.\n\nThese checks do not prove the printer is faulty or working."
+            isG3010 ->
+                "Canon's G3010-series manual recommends these first checks:\n\n1. Make sure the printer is on. If the ON lamp is flashing, wait until it stays lit.\n\n2. Check the USB cable at both ends. For a test, connect directly to the computer instead of through a USB hub.\n\n3. If using Wi-Fi, confirm the printer is correctly set up on the network; this app cannot verify that connection.\n\n4. On a computer, check for stuck print jobs and confirm the correct Canon printer driver is selected.\n\n5. If the issue remains, use Canon's exact-model manual before changing settings or reinstalling software.\n\nThese checks do not prove the printer is faulty or working."
+            else ->
+                "1. Make sure the printer is powered on and ready. If its power lamp is flashing during startup, wait until it becomes steady.\n\n2. Check the display or warning lights and note the complete message.\n\n3. Check that paper is loaded correctly.\n\n4. Check the cable or network connection that your exact model supports.\n\n5. If printing from a computer, check for paused or stuck jobs and confirm the exact Canon model's driver is selected.\n\n6. Open Canon support for your exact model if the problem remains. Do not install another model's driver."
+        }
+        addText(content, guidance, 16f)
+        addText(content, "This app cannot send a print job, inspect the computer's print queue, or confirm live printer communication. Do not open the printer or force any parts.", 13f, true)
+        when {
+            isG2010 -> addButton(content, "Open Canon G2010-series printing guide") { openCanonPage(CanonReference.G2010_PRINT_URL) }
+            isG3010 -> addButton(content, "Open Canon G3010-series printing guide") { openCanonPage(CanonReference.G3010_PRINT_URL) }
+            else -> addButton(content, "Open Canon support for exact model") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
+        }
+        addButton(content, "Back to problems") { showProblemChoices() }
+        addButton(content, "Home") { showHome() }
+        showPage(content)
     }
 
     private fun showAdvice(title: String, advice: String) {
