@@ -40,7 +40,7 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Top,
             Height = 28,
-            Text = "Simple printer checks. Clear explanations.",
+            Text = "Canon printer problem solver",
             ForeColor = Color.FromArgb(205, 222, 245)
         });
 
@@ -56,21 +56,15 @@ public sealed class MainForm : Form
         {
             AutoSize = true,
             MaximumSize = new Size(790, 0),
-            Text = "Let's check your Canon printer step by step. Connect it and turn it on before starting.",
+            Text = "Choose the problem you see. Follow safe checks and understand what each result means.",
             Font = new Font("Segoe UI", 12),
             Margin = new Padding(0, 4, 0, 18)
         });
 
         var detect = MakeButton("Find my Canon printer");
         detect.Click += (_, _) => DetectPrinters();
-        var troubleshoot = MakeButton("Help me solve a problem");
-        troubleshoot.Click += (_, _) => MessageBox.Show(
-            "Guided troubleshooting is planned for the next development stage.",
-            "Troubleshooting", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        var report = MakeButton("View diagnostic report");
-        report.Click += (_, _) => MessageBox.Show(
-            "A report can be created after a diagnostic check is completed.",
-            "Diagnostic report", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var troubleshoot = MakeButton("Solve a printer problem");
+        troubleshoot.Click += (_, _) => SolvePrinterProblem();
         var models = MakeButton("See supported Canon models");
         models.Click += (_, _) => ShowModelProfiles();
         var queue = MakeButton("Check print queue and Windows status");
@@ -78,7 +72,6 @@ public sealed class MainForm : Form
 
         content.Controls.Add(detect);
         content.Controls.Add(troubleshoot);
-        content.Controls.Add(report);
         content.Controls.Add(models);
         content.Controls.Add(queue);
         _status.Margin = new Padding(0, 18, 0, 0);
@@ -101,6 +94,52 @@ public sealed class MainForm : Form
         Cursor = Cursors.Hand
     };
 
+    private void SolvePrinterProblem()
+    {
+        var problems = new[]
+        {
+            "Printer does not print",
+            "Paper does not feed / paper jam warning",
+            "Print is faded, streaky or has missing lines",
+            "Scanner does not work",
+            "USB connection problem",
+            "Wi-Fi connection problem",
+            "Error code or warning light"
+        };
+
+        using var dialog = new Form
+        {
+            Text = "Choose your printer problem",
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MinimizeBox = false,
+            MaximizeBox = false,
+            ClientSize = new Size(440, 190),
+            BackColor = Color.FromArgb(245, 248, 252)
+        };
+        dialog.Controls.Add(new Label { Text = "Select the problem you are experiencing:", AutoSize = true, Location = new Point(18, 18) });
+        var choice = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(18, 52), Width = 400 };
+        choice.Items.AddRange(problems);
+        choice.SelectedIndex = 0;
+        var continueButton = MakeButton("Show safe checks");
+        continueButton.Location = new Point(18, 105);
+        continueButton.Click += (_, _) => dialog.DialogResult = DialogResult.OK;
+        dialog.Controls.Add(choice);
+        dialog.Controls.Add(continueButton);
+        if (dialog.ShowDialog(this) != DialogResult.OK || choice.SelectedItem is not string problem) return;
+        var advice = problem switch
+        {
+            "Printer does not print" => "1. Confirm power and ready status.\n\n2. Note any warning light or display message.\n\n3. Check paper is loaded correctly.\n\n4. Confirm the correct Canon printer is selected and the Windows queue is not paused.\n\n5. Check the exact model's official Canon manual.",
+            "Paper does not feed / paper jam warning" => "1. Use paper size and type listed in the manual.\n\n2. Check paper is flat, dry and undamaged.\n\n3. Do not overfill the tray; adjust guides gently.\n\n4. Follow the exact model's official jam-removal instructions. Never force parts.",
+            "Print is faded, streaky or has missing lines" => "1. Confirm paper type and print settings.\n\n2. Check ink levels using normal model instructions.\n\n3. If supported, print a nozzle check using the official manual.\n\n4. Follow Canon guidance before cleaning; repeated cleaning can consume ink.",
+            "Scanner does not work" => "1. Confirm the exact model includes a scanner.\n\n2. Check the lid and original placement.\n\n3. Check the correct Canon scanning software is installed.\n\n4. This app does not yet communicate directly with the scanner.",
+            "USB connection problem" => "1. Confirm the printer is powered on.\n\n2. Reseat the USB cable and inspect it for visible damage.\n\n3. Try a known-good compatible cable and USB port if available.\n\n4. Check whether Windows lists the exact Canon printer and driver.\n\n5. A Windows list entry does not prove live communication or printer health.",
+            "Wi-Fi connection problem" => "1. Confirm your exact regional model supports Wi-Fi.\n\n2. Follow the Canon wireless setup guide for that model.\n\n3. Check the phone/computer and printer are on the required network.\n\n4. Do not assume similar model numbers have identical features.",
+            _ => "Record the complete error code or light pattern and exact model/region. Error meanings can differ by model. This version has no verified error-code database yet, so it will not guess. Use the exact model's official Canon manual. Avoid unofficial resets and hidden service procedures."
+        };
+        _status.Text = "Problem selected: " + problem + ". Review the safe checks and their limitations.";
+        MessageBox.Show(advice + "\n\nThese are first checks, not a confirmed diagnosis. Stop if a step requires force, opening the printer, or touching internal electrical parts.", problem, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
     private void DetectPrinters()
     {
         _status.Text = "Checking printers registered with Windows...";
