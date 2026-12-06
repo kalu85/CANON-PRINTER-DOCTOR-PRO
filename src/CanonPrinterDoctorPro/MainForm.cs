@@ -73,11 +73,14 @@ public sealed class MainForm : Form
             "Diagnostic report", MessageBoxButtons.OK, MessageBoxIcon.Information);
         var models = MakeButton("See supported Canon models");
         models.Click += (_, _) => ShowModelProfiles();
+        var queue = MakeButton("Check print queue and Windows status");
+        queue.Click += (_, _) => CheckPrintQueues();
 
         content.Controls.Add(detect);
         content.Controls.Add(troubleshoot);
         content.Controls.Add(report);
         content.Controls.Add(models);
+        content.Controls.Add(queue);
         _status.Margin = new Padding(0, 18, 0, 0);
         content.Controls.Add(_status);
 
@@ -129,6 +132,35 @@ public sealed class MainForm : Form
             Environment.NewLine + Environment.NewLine +
             "Important: these are saved Windows settings. They do not confirm that the printer is online or that its hardware is healthy.",
             "Canon printer details", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void CheckPrintQueues()
+    {
+        var canonPrinters = PrinterDiscovery.GetInstalledPrinters()
+            .Where(name => name.Contains("Canon", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (canonPrinters.Count == 0)
+        {
+            MessageBox.Show(
+                "No Canon printer is listed in Windows. Find your printer first and check its driver and connection.",
+                "No Canon printer found", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        _status.Text = "Reading Windows print queue information...";
+        var results = canonPrinters.Select(name =>
+        {
+            var queue = PrinterQueueChecker.Read(name);
+            return $"{name}\\nWindows printer status: {queue.PrinterStatus}\\nOffline setting: {queue.OfflineState}\\nPending jobs: {queue.PendingJobs}\\nCheck result: {queue.CheckResult}";
+        });
+
+        MessageBox.Show(
+            string.Join(Environment.NewLine + Environment.NewLine, results) +
+            Environment.NewLine + Environment.NewLine +
+            "This reads Windows queue information only. It does not prove the printer is physically connected or that its hardware is healthy.",
+            "Windows print queue check", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        _status.Text = "Windows print queue check finished. Review the result and its limitations.";
     }
 
     private static void ShowModelProfiles()
