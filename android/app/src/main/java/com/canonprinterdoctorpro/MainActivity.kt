@@ -413,6 +413,11 @@ class MainActivity : Activity() {
             "Canon PIXMA G3010" -> "https://in.canon/en/support/PIXMA%20G3010/model"
             else -> null
         }
+        val productInfoUrl = when (selectedModel) {
+            "Canon PIXMA G2012" -> CanonReference.G2012_PRODUCT_URL
+            "Canon PIXMA G3012" -> CanonReference.G3012_PRODUCT_URL
+            else -> null
+        }
 
         if (supportUrl != null) {
             addButton(content, "Open official Canon support page") {
@@ -420,7 +425,14 @@ class MainActivity : Activity() {
             }
             addText(content, "This link is verified for the selected model on Canon India. It opens Canon's website; this app does not download or install drivers.", 13f)
         } else {
-            addText(content, "A model-specific Canon India support link has not yet been verified for this model in the app. Do not use another model's manual. Visit Canon India support and search for the exact model name.", 14f, true)
+            addText(content, "A dedicated model-specific support page is not linked here. Do not use another model's driver or manual.", 14f, true)
+        }
+
+        if (productInfoUrl != null) {
+            addButton(content, "Open official Canon model specifications") {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(productInfoUrl)))
+            }
+            addText(content, "This is Canon India's product-information page for the exact selected model. It provides specifications, not a driver download page.", 13f)
         }
 
         addButton(content, "Back") { showHome() }
