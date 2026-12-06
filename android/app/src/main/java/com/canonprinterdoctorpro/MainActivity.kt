@@ -25,6 +25,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        selectedModel = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+            .getString("selected_model", null)
+            ?.takeIf { it in models }
         showHome()
     }
 
@@ -78,6 +81,8 @@ class MainActivity : Activity() {
             .setTitle("Select your exact Canon model")
             .setSingleChoiceItems(models.toTypedArray(), currentIndex) { dialog, which ->
                 selectedModel = models[which]
+                getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+                    .edit().putString("selected_model", selectedModel).apply()
                 dialog.dismiss()
                 showHome()
             }
