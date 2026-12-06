@@ -103,9 +103,31 @@ class MainActivity : Activity() {
         addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
         addButton(content, "USB or Wi-Fi connection") { showAdvice("Connection problem", "1. Confirm which connection type your exact printer model supports.\n\n2. For USB, check the cable and adapter are suitable and firmly connected. Android USB-host support depends on the phone.\n\n3. For Wi-Fi, use the printer's official setup instructions and make sure the phone and printer are on the required network.\n\n4. This app does not yet scan for printers or verify a live connection.") }
-        addButton(content, "An error code or warning appears") { showAdvice("Error code or warning", "Enter or write down the complete code or message and confirm the exact model name. Error meanings can differ by model and region. This app does not yet have a verified error-code database, so it will not guess. Use the exact model’s official Canon manual. Do not try unofficial reset tools or hidden service procedures.") }
+        addButton(content, "An error code or warning appears") { askForErrorCode() }
         addButton(content, "Back") { showHome() }
         showPage(content)
+    }
+
+
+    private fun askForErrorCode() {
+        val input = EditText(this).apply {
+            hint = "Example: enter the complete code or describe the light pattern"
+            setSingleLine(false)
+            minLines = 2
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Enter the exact warning")
+            .setMessage("Copy the complete message or code exactly as shown. If there is no code, describe which lights are flashing.")
+            .setView(input)
+            .setPositiveButton("Check safely") { _, _ ->
+                val entered = input.text.toString().trim().ifBlank { "No code entered; warning details still need to be checked." }
+                showAdvice(
+                    "Error or warning recorded",
+                    "You entered: $entered\\n\\nConfirm the exact printer model and regional version. Error meanings can differ between models. This app does not yet have a verified error-code reference for every supported model, so it will not guess what the warning means. Check the exact model's official Canon manual. Do not use unofficial reset tools or hidden service procedures."
+                )
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showAdvice(title: String, advice: String) {
