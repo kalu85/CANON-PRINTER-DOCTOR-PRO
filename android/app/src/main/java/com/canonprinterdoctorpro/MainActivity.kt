@@ -14,6 +14,11 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
     private val models = listOf(
@@ -68,6 +73,7 @@ class MainActivity : Activity() {
         addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 16f, true)
         addButton(content, "Choose my Canon model") { chooseModel() }
         addButton(content, "Solve a printer problem") { showProblemChoices() }
+        addButton(content, "My saved check history") { showCheckHistory() }
         addButton(content, "Supported Canon models") { showModels() }
         addButton(content, "Check USB connection") { showUsbInfo() }
         addButton(content, "Official Canon support and manuals") { showOfficialSupport() }
@@ -182,6 +188,7 @@ class MainActivity : Activity() {
             addButton(content, "Next step") { startGuidedChecks(title, steps, index + 1) }
         } else {
             addText(content, "You have reached the end of these first checks. They do not confirm a diagnosis.", 15f, true)
+            addButton(content, "Save this check on my phone") { saveCheckHistory(title) }
         }
         addButton(content, "Finish") { showProblemChoices() }
         showPage(content)
@@ -217,6 +224,58 @@ class MainActivity : Activity() {
         addText(content, "These are general first checks, not a confirmed diagnosis. Stop if a step requires force or opening the printer.", 13f, true)
         addButton(content, "Back to problems") { showProblemChoices() }
         addButton(content, "Home") { showHome() }
+        showPage(content)
+    }
+
+
+    private fun saveCheckHistory(problem: String) {
+        val prefs = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+        val history = try {
+            JSONArray(prefs.getString("check_history", "[]") ?: "[]")
+        } catch (_: Exception) {
+            JSONArray()
+        }
+        val entry = JSONObject().apply {
+            put("model", selectedModel ?: "Unknown model")
+            put("problem", problem)
+            put("date", SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date()))
+        }
+        val updated = JSONArray().apply {
+            put(entry)
+            for (i in 0 until minOf(history.length(), 29)) {
+                history.optJSONObject(i)?.let { put(it) }
+            }
+        }
+        prefs.edit().putString("check_history", updated.toString()).apply()
+        AlertDialog.Builder(this)
+            .setTitle("Check saved")
+            .setMessage("This check was saved on this phone only. It has not been sent to Canon or anyone else.")
+            .setPositiveButton("View history") { _, _ -> showCheckHistory() }
+            .setNegativeButton("Done") { _, _ -> showProblemChoices() }
+            .show()
+    }
+
+    private fun showCheckHistory() {
+        val content = baseLayout()
+        addText(content, "My saved check history", 22f, true)
+        val raw = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+            .getString("check_history", "[]")
+        val history = try { JSONArray(raw ?: "[]") } catch (_: Exception) { JSONArray() }
+        if (history.length() == 0) {
+            addText(content, "No saved checks yet. Finish a guided check and tap Save this check on my phone.", 16f)
+        } else {
+            for (i in 0 until history.length()) {
+                val item = history.optJSONObject(i) ?: continue
+                addText(
+                    content,
+                    "${i + 1}. ${item.optString("problem")}\nModel: ${item.optString("model")}\nSaved: ${item.optString("date")}",
+                    15f,
+                    true
+                )
+            }
+            addText(content, "History is stored locally on this phone. It is not a live diagnosis or a cloud backup.", 13f)
+        }
+        addButton(content, "Back to home") { showHome() }
         showPage(content)
     }
 
