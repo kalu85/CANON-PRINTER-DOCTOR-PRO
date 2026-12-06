@@ -3,12 +3,14 @@ package com.canonprinterdoctorpro
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import android.os.Bundle
 import android.graphics.Typeface
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -65,6 +67,7 @@ class MainActivity : Activity() {
         addButton(content, "Guided troubleshooting") { showProblemChoices() }
         addButton(content, "Supported Canon models") { showModels() }
         addButton(content, "Check USB connection") { showUsbInfo() }
+        addButton(content, "Technician diagnosis report") { showTechnicianReport() }
         addText(content, "Offline help is available. This starter does not yet detect printer hardware or run repairs.", 13f)
         showPage(content)
     }
@@ -113,6 +116,96 @@ class MainActivity : Activity() {
         addText(content, "These are general first checks, not a confirmed diagnosis. Stop if a step requires force or opening the printer.", 13f, true)
         addButton(content, "Back to problems") { showProblemChoices() }
         addButton(content, "Home") { showHome() }
+        showPage(content)
+    }
+
+    private fun showTechnicianReport() {
+        val content = baseLayout()
+        addText(content, "Technician diagnosis report", 22f, true)
+        addText(content, "Fill in what you observed. The report separates confirmed findings from suspected causes.", 14f)
+
+        fun field(hint: String, multiline: Boolean = false): EditText {
+            return EditText(this).apply {
+                this.hint = hint
+                textSize = 15f
+                if (multiline) {
+                    minLines = 3
+                    gravity = android.view.Gravity.TOP
+                    inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                        android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                        android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                } else {
+                    inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                        android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                }
+                content.addView(this, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 12 })
+            }
+        }
+
+        val symptom = field("Customer complaint / symptom")
+        val code = field("Exact error code or warning (if any)")
+        val observations = field("Observed facts (lights, sounds, display, paper, ink, etc.)", true)
+        val tests = field("Tests actually performed and their results", true)
+        val nextSteps = field("Recommended next checks for technician", true)
+        val parts = field("Parts suspected / parts confirmed faulty (write 'none' if unknown)", true)
+
+        addText(content, "Technician checklist", 18f, true)
+        addText(content, "□ Confirm exact model and regional variant\n□ Record complete error code / light pattern\n□ Check power and external cable condition\n□ Check paper path using official model instructions\n□ Review ink / print quality using official procedure\n□ Record each test and its result\n□ Confirm fault before recommending a part", 14f)
+        addText(content, "Safety: Do not open the printer, touch internal electrical parts, or use undocumented service/reset procedures based on this report. Follow Canon service documentation and appropriate technician training.", 13f, true)
+
+        addButton(content, "Create and share technician report") {
+            val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+            val usbDevices = usbManager.deviceList.values
+            val usbSummary = if (usbDevices.isEmpty()) {
+                "No USB device visible to Android at report time"
+            } else {
+                usbDevices.joinToString("\n") {
+                    "USB device: ${it.deviceName}, VID=${it.vendorId}, PID=${it.productId}"
+                }
+            }
+            val report = """
+CANON PRINTER DOCTOR PRO — TECHNICIAN REPORT
+
+Selected model: ${selectedModel ?: "Not selected"}
+Phone USB host support: ${if (packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)) "Reported available" else "Not reported"}
+USB observation:
+$usbSummary
+
+Customer complaint:
+${symptom.text.toString().ifBlank { "Not entered" }}
+
+Exact error code / warning:
+${code.text.toString().ifBlank { "Not entered" }}
+
+Observed facts:
+${observations.text.toString().ifBlank { "Not entered" }}
+
+Tests performed and results:
+${tests.text.toString().ifBlank { "Not entered" }}
+
+Recommended next checks:
+${nextSteps.text.toString().ifBlank { "Not entered" }}
+
+Parts suspected / confirmed:
+${parts.text.toString().ifBlank { "Not entered" }}
+
+DIAGNOSIS STATUS:
+This report records technician-entered observations. Suspected causes are not confirmed faults unless a documented test result confirms them. USB visibility does not prove printer identity, communication, print capability, or printer health.
+
+Use official Canon documentation for the exact model and region. Record the test method, result, and date before replacing parts.
+""".trimIndent()
+
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "Canon printer technician diagnosis report")
+                putExtra(Intent.EXTRA_TEXT, report)
+            }
+            startActivity(Intent.createChooser(shareIntent, "Share technician report"))
+        }
+        addButton(content, "Back") { showHome() }
         showPage(content)
     }
 
