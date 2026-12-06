@@ -289,7 +289,7 @@ class MainActivity : Activity() {
             g3010Family -> CanonReference.g3010Entries
             else -> emptyList()
         }
-        val enteredCodes = extractCanonCodes(raw)
+        val enteredCodes = extractCanonCodes(raw, modelEntries)
         val matches = modelEntries.filter { entry -> entry.codes.any { it in enteredCodes } }
 
         if (matches.size == 1) {
@@ -324,7 +324,7 @@ class MainActivity : Activity() {
      * Extract only explicit Canon-style codes. Do not treat arbitrary numbers in
      * a user's description (dates, model numbers, page counts, etc.) as support codes.
      */
-    private fun extractCanonCodes(raw: String): Set<String> {
+    private fun extractCanonCodes(raw: String, modelEntries: List<CanonReference.Entry>): Set<String> {
         val text = raw.uppercase(Locale.ROOT)
         val codes = linkedSetOf<String>()
 
@@ -333,8 +333,14 @@ class MainActivity : Activity() {
             codes.add(match.value.replace(Regex("\\s+"), ""))
         }
 
-        // Canon support codes such as B202 are alphanumeric and are explicit codes.
-        Regex("\\bB\\d{3}\\b").findAll(text).forEach { codes.add(it.value) }
+        // Only accept four-character letter/number codes actually listed in this
+        // selected model family's Canon reference (for example 5B00, 495A, B202).
+        val knownAlphaNumericCodes = modelEntries.flatMap { it.codes }
+            .filter { code -> code.length == 4 && code.any { it.isLetter() } && code.any { it.isDigit() } }
+            .toSet()
+        Regex("\\b[A-Z0-9]{4}\\b").findAll(text).forEach { match ->
+            if (match.value in knownAlphaNumericCodes) codes.add(match.value)
+        }
 
         // Numeric support codes are accepted only when labelled, e.g. "Support code: 1300".
         val labelled = Regex(
@@ -344,7 +350,9 @@ class MainActivity : Activity() {
 
         // A single code entered by itself is also unambiguous.
         val standalone = text.trim().replace(Regex("[\\s:：#-]+"), "")
-        if (standalone.matches(Regex("(?:[EP]\\d{2}|B\\d{3}|\\d{4})"))) {
+        if (standalone.matches(Regex("(?:[EP]\\d{2}|\\d{4}|[A-Z0-9]{4})")) &&
+            (standalone.length != 4 || standalone in knownAlphaNumericCodes || standalone.all { it.isDigit() })
+        ) {
             codes.add(standalone)
         }
         return codes
