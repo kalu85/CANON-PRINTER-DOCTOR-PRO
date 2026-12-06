@@ -69,6 +69,7 @@ class MainActivity : Activity() {
         addButton(content, "Supported Canon models") { showModels() }
         addButton(content, "Check USB connection") { showUsbInfo() }
         addButton(content, "Technician diagnosis report") { showTechnicianReport() }
+        addButton(content, "Official Canon support and manuals") { showOfficialSupport() }
         addText(content, "Offline help is available. This starter does not yet detect printer hardware or run repairs.", 13f)
         showPage(content)
     }
@@ -228,6 +229,31 @@ Use official Canon documentation for the exact model and region. Record the test
             }
             startActivity(Intent.createChooser(shareIntent, "Share technician report"))
         }
+        addButton(content, "Back") { showHome() }
+        showPage(content)
+    }
+
+    private fun showOfficialSupport() {
+        val content = baseLayout()
+        addText(content, "Official Canon support", 22f, true)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 15f)
+        addText(content, "Use Canon's own support page for manuals, software and model-specific help. Always confirm the exact model and regional version before following instructions.", 14f)
+
+        val supportUrl = when (selectedModel) {
+            "Canon PIXMA G2010" -> "https://in.canon/en/support/PIXMA%20G2010/model"
+            "Canon PIXMA G3010" -> "https://in.canon/en/support/PIXMA%20G3010/model"
+            else -> null
+        }
+
+        if (supportUrl != null) {
+            addButton(content, "Open official Canon support page") {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(supportUrl)))
+            }
+            addText(content, "This link is verified for the selected model on Canon India. It opens Canon's website; this app does not download or install drivers.", 13f)
+        } else {
+            addText(content, "A model-specific Canon India support link has not yet been verified for this model in the app. Do not use another model's manual. Visit Canon India support and search for the exact model name.", 14f, true)
+        }
+
         addButton(content, "Back") { showHome() }
         showPage(content)
     }
