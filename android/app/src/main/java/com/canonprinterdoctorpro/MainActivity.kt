@@ -8,6 +8,9 @@ import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import android.os.Bundle
 import android.graphics.Typeface
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import android.net.Uri
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
@@ -17,6 +20,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.io.FileOutputStream
 
 class MainActivity : Activity() {
     private val models = listOf(
@@ -25,10 +29,66 @@ class MainActivity : Activity() {
         "Canon PIXMA G3012"
     )
     private var selectedModel: String? = null
+    private var pendingPdfReport: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showHome()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7101 && resultCode == RESULT_OK) {
+            val uri = data?.data
+            val report = pendingPdfReport
+            if (uri != null && report != null) {
+                try {
+                    writeReportPdf(uri, report)
+                    android.widget.Toast.makeText(this, "PDF report saved", android.widget.Toast.LENGTH_LONG).show()
+                } catch (error: Exception) {
+                    android.widget.Toast.makeText(this, "Could not save PDF: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            pendingPdfReport = null
+        }
+    }
+
+    private fun writeReportPdf(uri: Uri, report: String) {
+        val document = PdfDocument()
+        val paint = Paint().apply {
+            color = android.graphics.Color.BLACK
+            textSize = 10f
+            isAntiAlias = true
+        }
+        val wrappedLines = mutableListOf<String>()
+        report.lines().forEach { line ->
+            if (line.isBlank()) {
+                wrappedLines.add("")
+            } else {
+                var remaining = line
+                while (remaining.length > 92) {
+                    val breakAt = remaining.lastIndexOf(' ', 92).takeIf { it > 0 } ?: 92
+                    wrappedLines.add(remaining.substring(0, breakAt))
+                    remaining = remaining.substring(breakAt).trimStart()
+                }
+                wrappedLines.add(remaining)
+            }
+        }
+        val linesPerPage = 62
+        var pageNumber = 1
+        wrappedLines.chunked(linesPerPage).forEach { pageLines ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, pageNumber).create())
+            var y = 42f
+            pageLines.forEach { line ->
+                page.canvas.drawText(line, 36f, y, paint)
+                y += 12f
+            }
+            document.finishPage(page)
+            pageNumber++
+        }
+        contentResolver.openOutputStream(uri)?.use { output -> document.writeTo(output) }
+            ?: throw IllegalStateException("Unable to open the selected file")
+        document.close()
     }
 
     private fun baseLayout() = LinearLayout(this).apply {
@@ -193,7 +253,7 @@ class MainActivity : Activity() {
         }
         addText(content, "Safety: Do not open the printer, touch internal electrical parts, or use undocumented service/reset procedures based on this report. Follow Canon service documentation and appropriate technician training.", 13f, true)
 
-        addButton(content, "Create and share technician report") {
+        addButton(content, "Create and save technician report as PDF") {
             val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
             val usbDevices = usbManager.deviceList.values
             val usbSummary = if (usbDevices.isEmpty()) {
@@ -244,12 +304,13 @@ This report records technician-entered observations. Suspected causes are not co
 Use official Canon documentation for the exact model and region. Record the test method, result, and date before replacing parts.
 """.trimIndent()
 
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "Canon printer technician diagnosis report")
-                putExtra(Intent.EXTRA_TEXT, report)
+            pendingPdfReport = report
+            val createPdf = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_TITLE, "Canon_Technician_Report.pdf")
             }
-            startActivity(Intent.createChooser(shareIntent, "Share technician report"))
+            startActivityForResult(createPdf, 7101)
         }
         addButton(content, "Back") { showHome() }
         showPage(content)
