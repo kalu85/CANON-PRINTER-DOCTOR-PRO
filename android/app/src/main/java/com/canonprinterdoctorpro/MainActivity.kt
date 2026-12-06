@@ -151,6 +151,7 @@ class MainActivity : Activity() {
 
         val technician = field("Technician name (optional)")
         val symptom = field("Customer complaint / symptom")
+        val customerSummary = field("Simple explanation for customer (use clear words; do not state an unconfirmed fault)", true)
         val code = field("Exact error code or warning (if any)")
         val observations = field("Observed facts (lights, sounds, display, paper, ink, etc.)", true)
         val tests = field("Tests actually performed and their results", true)
@@ -218,6 +219,9 @@ $usbSummary
 
 Customer complaint:
 ${symptom.text.toString().ifBlank { "Not entered" }}
+
+Customer-friendly explanation:
+${customerSummary.text.toString().ifBlank { "Not entered — technician should explain only verified findings." }}
 
 Exact error code / warning:
 ${code.text.toString().ifBlank { "Not entered" }}
