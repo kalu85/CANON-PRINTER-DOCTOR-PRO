@@ -36,8 +36,6 @@ public static class PrinterQueueChecker
             };
             process.StartInfo.ArgumentList.Add("-NoProfile");
             process.StartInfo.ArgumentList.Add("-NonInteractive");
-            process.StartInfo.ArgumentList.Add("-ExecutionPolicy");
-            process.StartInfo.ArgumentList.Add("Bypass");
             process.StartInfo.ArgumentList.Add("-Command");
             process.StartInfo.ArgumentList.Add(script);
 
