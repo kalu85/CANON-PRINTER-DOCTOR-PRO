@@ -55,40 +55,63 @@ class MainActivity : Activity() {
 
     private fun writeReportPdf(uri: Uri, report: String) {
         val document = PdfDocument()
-        val paint = Paint().apply {
-            color = android.graphics.Color.BLACK
-            textSize = 10f
-            isAntiAlias = true
-        }
-        val wrappedLines = mutableListOf<String>()
-        report.lines().forEach { line ->
-            if (line.isBlank()) {
-                wrappedLines.add("")
-            } else {
-                var remaining = line
-                while (remaining.length > 92) {
-                    val breakAt = remaining.lastIndexOf(' ', 92).takeIf { it > 0 } ?: 92
-                    wrappedLines.add(remaining.substring(0, breakAt))
-                    remaining = remaining.substring(breakAt).trimStart()
+        try {
+            val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.BLACK
+                textSize = 10f
+            }
+            val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.rgb(23, 43, 77)
+                textSize = 12f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.DKGRAY
+                textSize = 9f
+            }
+            val maxTextWidth = 523f
+            val wrappedLines = mutableListOf<String>()
+            report.lines().forEach { sourceLine ->
+                if (sourceLine.isBlank()) {
+                    wrappedLines.add("")
+                } else {
+                    var currentLine = ""
+                    sourceLine.split(Regex("\\s+")).forEach { word ->
+                        val candidate = if (currentLine.isEmpty()) word else "$currentLine $word"
+                        if (bodyPaint.measureText(candidate) <= maxTextWidth) {
+                            currentLine = candidate
+                        } else {
+                            if (currentLine.isNotEmpty()) wrappedLines.add(currentLine)
+                            currentLine = word
+                        }
+                    }
+                    if (currentLine.isNotEmpty()) wrappedLines.add(currentLine)
                 }
-                wrappedLines.add(remaining)
             }
-        }
-        val linesPerPage = 62
-        var pageNumber = 1
-        wrappedLines.chunked(linesPerPage).forEach { pageLines ->
-            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, pageNumber).create())
-            var y = 42f
-            pageLines.forEach { line ->
-                page.canvas.drawText(line, 36f, y, paint)
-                y += 12f
+
+            val linesPerPage = 58
+            val pages = wrappedLines.chunked(linesPerPage).ifEmpty { listOf(emptyList()) }
+            pages.forEachIndexed { index, pageLines ->
+                val pageNumber = index + 1
+                val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, pageNumber).create())
+                page.canvas.drawText("CANON PRINTER DOCTOR PRO", 36f, 30f, headerPaint)
+                page.canvas.drawLine(36f, 40f, 559f, 40f, footerPaint)
+                var y = 60f
+                pageLines.forEach { line ->
+                    page.canvas.drawText(line, 36f, y, bodyPaint)
+                    y += 12f
+                }
+                page.canvas.drawLine(36f, 810f, 559f, 810f, footerPaint)
+                page.canvas.drawText("Technician report · Page $pageNumber of ${pages.size}", 36f, 826f, footerPaint)
+                document.finishPage(page)
             }
-            document.finishPage(page)
-            pageNumber++
+
+            val output = contentResolver.openOutputStream(uri)
+                ?: throw IllegalStateException("Unable to open the selected file")
+            output.use { document.writeTo(it) }
+        } finally {
+            document.close()
         }
-        contentResolver.openOutputStream(uri)?.use { output -> document.writeTo(output) }
-            ?: throw IllegalStateException("Unable to open the selected file")
-        document.close()
     }
 
     private fun baseLayout() = LinearLayout(this).apply {
