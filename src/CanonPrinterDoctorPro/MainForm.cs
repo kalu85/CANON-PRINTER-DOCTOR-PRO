@@ -71,10 +71,13 @@ public sealed class MainForm : Form
         report.Click += (_, _) => MessageBox.Show(
             "A report can be created after a diagnostic check is completed.",
             "Diagnostic report", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var models = MakeButton("See supported Canon models");
+        models.Click += (_, _) => ShowModelProfiles();
 
         content.Controls.Add(detect);
         content.Controls.Add(troubleshoot);
         content.Controls.Add(report);
+        content.Controls.Add(models);
         _status.Margin = new Padding(0, 18, 0, 0);
         content.Controls.Add(_status);
 
@@ -111,8 +114,26 @@ public sealed class MainForm : Form
             return;
         }
 
-        _status.Text = $"Found {canonPrinters.Count} Canon printer(s) in Windows.";
-        MessageBox.Show(string.Join(Environment.NewLine, canonPrinters),
+        _status.Text = $"Found {canonPrinters.Count} Canon printer(s) in the Windows printer list. Live hardware health is not yet verified.";
+        var details = canonPrinters.Select(name =>
+        {
+            var profile = CanonModelProfiles.FindByPrinterName(name);
+            return profile is null
+                ? $"{name} — Canon printer found; exact model profile not added yet."
+                : $"{name} — model profile: {profile.ModelName}.";
+        });
+        MessageBox.Show(string.Join(Environment.NewLine + Environment.NewLine, details),
             "Canon printers found", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private static void ShowModelProfiles()
+    {
+        var details = CanonModelProfiles.All.Select(profile =>
+            $"{profile.ModelName}\n{profile.UsbSupportNote}\n{profile.WifiSupportNote}");
+        MessageBox.Show(
+            string.Join(Environment.NewLine + Environment.NewLine, details) +
+            Environment.NewLine + Environment.NewLine +
+            "These are the first planned model profiles. Detection in Windows does not confirm every printer function.",
+            "Initial supported Canon models", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }
