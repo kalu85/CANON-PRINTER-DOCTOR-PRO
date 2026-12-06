@@ -30,10 +30,24 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        migrateCheckHistory()
         selectedModel = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
             .getString("selected_model", null)
             ?.takeIf { it in models }
         showHome()
+    }
+
+    // Move existing history out of the settings file before Android can back it up again.
+    private fun migrateCheckHistory() {
+        val settings = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+        val historyPrefs = getSharedPreferences("canon_check_history", Context.MODE_PRIVATE)
+        if (!historyPrefs.contains("check_history")) {
+            val legacyHistory = settings.getString("check_history", null)
+            if (legacyHistory != null) {
+                historyPrefs.edit().putString("check_history", legacyHistory).commit()
+            }
+        }
+        settings.edit().remove("check_history").commit()
     }
 
     private fun baseLayout() = LinearLayout(this).apply {
@@ -491,7 +505,7 @@ class MainActivity : Activity() {
 
 
     private fun saveCheckHistory(problem: String) {
-        val prefs = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("canon_check_history", Context.MODE_PRIVATE)
         val history = try {
             JSONArray(prefs.getString("check_history", "[]") ?: "[]")
         } catch (_: Exception) {
@@ -520,7 +534,7 @@ class MainActivity : Activity() {
     private fun showCheckHistory() {
         val content = baseLayout()
         addText(content, "My saved check history", 22f, true)
-        val raw = getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+        val raw = getSharedPreferences("canon_check_history", Context.MODE_PRIVATE)
             .getString("check_history", "[]")
         val history = try { JSONArray(raw ?: "[]") } catch (_: Exception) { JSONArray() }
         if (history.length() == 0) {
@@ -535,7 +549,7 @@ class MainActivity : Activity() {
                     true
                 )
             }
-            addText(content, "History is stored locally on this phone. It is not a live diagnosis or a cloud backup.", 13f)
+            addText(content, "History is stored locally on this phone and excluded from Android backups and device transfers. It is not a live diagnosis.", 13f)
             addButton(content, "Clear all saved history") { confirmClearCheckHistory() }
         }
         addButton(content, "Back to home") { showHome() }
@@ -548,7 +562,7 @@ class MainActivity : Activity() {
             .setTitle("Clear saved history?")
             .setMessage("This permanently clears the troubleshooting history stored by this app on this phone. It does not affect printer settings.")
             .setPositiveButton("Clear history") { _, _ ->
-                getSharedPreferences("canon_problem_solver", Context.MODE_PRIVATE)
+                getSharedPreferences("canon_check_history", Context.MODE_PRIVATE)
                     .edit().remove("check_history").apply()
                 showCheckHistory()
             }
