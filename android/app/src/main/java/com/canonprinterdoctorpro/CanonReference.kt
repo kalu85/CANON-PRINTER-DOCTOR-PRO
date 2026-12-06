@@ -7,6 +7,7 @@ internal object CanonReference {
     const val G2010_PRINT_URL = "https://ij.manual.canon/ij/webmanual/Manual/All/G2010%20series/EN/NTR/ntr_t_03_01_c.html"
     const val G2010_COMMUNICATION_URL = "https://ij.manual.canon/ij/webmanual/Manual/All/G2010%20series/EN/NTR/ntr_t_07_02.html"
     const val G2010_USB_URL = "https://ij.manual.canon/ij/webmanual/Manual/All/G2010%20series/EN/NTR/ntr_t_05_04.html"
+    const val G2010_USB_SPEED_URL = "https://ij.manual.canon/ij/webmanual/Manual/All/G2010%20series/EN/NTR/ntr_t_05_03.html"
     const val G3010_ERRORS_URL = "https://ij.manual.canon/ij/webmanual/Manual/All/G3010%20series/EN/NTR/ntr_t_07_01_c.html"
     const val G2012_PRODUCT_URL = "https://in.canon/en/consumer/pixma-g2012/main/product"
     const val G3012_PRODUCT_URL = "https://in.canon/en/consumer/pixma-g3012/main/product"
