@@ -124,12 +124,7 @@ class MainActivity : Activity() {
         addButton(content, "Paper will not feed") { showAdvice("Paper feed problem", "1. Use paper of the size and type recommended in your model's manual.\n\n2. Check that the paper is not curled, damp or damaged.\n\n3. Do not overfill the paper support and adjust the paper guides gently.\n\n4. If paper is stuck, follow the exact model's manual. Do not pull hard or force internal parts.") }
         addButton(content, "Print quality is poor") { showAdvice("Print quality", "1. Check that the correct paper type and print settings are selected.\n\n2. Check the ink levels using the normal instructions for your printer.\n\n3. If your model supports it, use the standard nozzle-check procedure in its official manual.\n\n4. Follow the manual before running any cleaning procedure; repeated cleaning can use ink.") }
         addButton(content, "Scanner problem") { showAdvice("Scanner problem", "1. First confirm that your exact printer model includes a scanner.\n\n2. Check that the scanner lid is closed and the original is positioned as shown in the manual.\n\n3. Check that the correct Canon scanning software or Android-compatible scanning method is installed.\n\n4. This app does not yet communicate with the scanner.") }
-        addButton(content, "USB or Wi-Fi connection") {
-            showAdvice("Connection problem", connectionCapabilities(selectedModel) + "\n\n" +
-                "For USB, check that the printer is powered on and the cable and phone adapter are suitable and firmly connected. Android USB-host support depends on the phone.\n\n" +
-                connectionWifiGuidance(selectedModel) + "\n\n" +
-                "This app does not yet communicate with the printer or verify a live connection.")
-        }
+        addButton(content, "USB or Wi-Fi connection") { showConnectionAdvice() }
         addButton(content, "USB communication / writing error") {
             showAdvice("USB communication error", usbCommunicationGuidance(selectedModel))
         }
@@ -140,6 +135,28 @@ class MainActivity : Activity() {
     }
 
 
+
+    private fun showConnectionAdvice() {
+        val content = baseLayout()
+        addText(content, "USB or Wi-Fi connection", 22f, true)
+        addText(content, "Selected model: ${selectedModel ?: "Not selected"}", 14f)
+        addText(content, connectionCapabilities(selectedModel), 15f, true)
+        addText(content, "USB checks", 17f, true)
+        addText(content, "1. Make sure the printer is powered on and ready.\n\n2. Check that the cable and phone adapter are suitable and firmly connected. Never force a connector.\n\n3. Android USB-host support depends on the phone. Seeing a USB device here does not prove that the printer is communicating or working.\n\n4. If printing or scanning is slow on a computer, check the USB port, cable and any hub against Canon's official guide.", 15f)
+        addText(content, "Wi-Fi checks", 17f, true)
+        addText(content, connectionWifiGuidance(selectedModel), 15f)
+        addText(content, "This app does not communicate with the printer or verify a live connection.", 13f, true)
+        if (selectedModel == "Canon PIXMA G2010" || selectedModel == "Canon PIXMA G2012") {
+            addButton(content, "Canon official USB connection guide") { openCanonPage(CanonReference.G2010_USB_URL) }
+            addButton(content, "Canon official USB speed and cable guide") { openCanonPage(CanonReference.G2010_USB_SPEED_URL) }
+            addButton(content, "Canon communication-error guide") { openCanonPage(CanonReference.G2010_COMMUNICATION_URL) }
+        } else {
+            addButton(content, "Open Canon support for exact model") { openCanonPage(CanonReference.CANON_INDIA_SUPPORT_URL) }
+        }
+        addButton(content, "Back to problems") { showProblemChoices() }
+        addButton(content, "Home") { showHome() }
+        showPage(content)
+    }
 
     private fun usbCommunicationGuidance(model: String?): String {
         return if (model == "Canon PIXMA G2010" || model == "Canon PIXMA G2012") {
